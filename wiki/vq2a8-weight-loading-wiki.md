@@ -4,6 +4,149 @@
 
 启动、建模、加载和后处理的完整调用图，以及配置类、scheme 的职责和关键属性，统一见模块汇总。本文保留库存实例、参数槽位和公共适配器接口细节。示例沿用原文的 `166a61cd1` / `c301affb4` 记录；上游接口曾对照本地 vLLM 归档 `ced6857afa0ea7b2e3f0846a62e1394e90f15607`。
 
+```text
+模型 checkpoint（逻辑结构；点分隔的 Tensor 名称不代表磁盘目录）
+├─ config.json                              模型结构与量化配置
+│  ├─ num_hidden_layers = 43                 主模型层数
+│  ├─ hidden_size = 4096                     隐藏维度
+│  ├─ moe_intermediate_size = 2048           专家中间维度
+│  ├─ n_routed_experts = 256                 每层专家数
+│  └─ quantization_config
+│     ├─ quant_method = "vq2a8"
+│     ├─ format = "vq2_mixed_gs32_source"
+│     └─ format_version = 3
+├─ model.safetensors.index.json              权重索引
+│  └─ weight_map: dict[str, str]             完整 Tensor 名称 → 分片路径
+└─ *.safetensors                             实际权重分片
+   ├─ 主模型普通参数
+   │  ├─ embed.weight                       Embedding 权重
+   │  ├─ head.weight                        输出头权重
+   │  ├─ norm.weight                        最终归一化权重
+   │  └─ layers.{L}                         L 为层号
+   │     ├─ attn.*                          Attention 权重与辅助参数
+   │     ├─ ffn.shared_experts.*             共享专家权重
+   │     ├─ ffn.gate.*                       Router 权重及路由参数
+   │     ├─ attn_norm.weight / ffn_norm.weight
+   │     └─ hc_*                            HC 参数
+   ├─ 路由专家：layers.{L}.ffn.experts.{E}    E 为全局专家编号
+   │  ├─ w13                                GateUp，逻辑权重 [N,K]=[4096,4096]
+   │  │  ├─ VQ2（三字段）
+   │  │  │  ├─ packed_indices               U8；shape=[128,256,16,8]
+   │  │  │  ├─ codebooks                    FP8 E4M3FN；shape=[128,128,16,2]
+   │  │  │  └─ out_dim_scale                U64；shape=[4096]；逐行 scale 编码
+   │  │  └─ 或 MXFP4（两字段）
+   │  │     ├─ weight                       U8；shape=[4096,2048]；打包 FP4
+   │  │     └─ scale                        FP8 E8M0；shape=[4096,128]
+   │  └─ w2                                 Down，逻辑权重 [N,K]=[4096,2048]
+   │     ├─ VQ2（三字段）
+   │     │  ├─ packed_indices               U8；shape=[128,128,16,8]
+   │     │  ├─ codebooks                    FP8 E4M3FN；shape=[128,64,16,2]
+   │     │  └─ out_dim_scale                U64；shape=[4096]
+   │     └─ 或 MXFP4（两字段）
+   │        ├─ weight                       U8；shape=[4096,1024]
+   │        └─ scale                        FP8 E8M0；shape=[4096,64]
+   └─ mtp.{阶段编号}.*                      MTP / draft 权重；主模型识别后跳过
+
+上述尺寸为当前模型示例；逻辑权重尺寸与压缩 Tensor shape 不同。
+同一投影只保存 VQ2 或 MXFP4 的一套字段。
+GateUp/Down 支持：VQ2/VQ2、VQ2/MXFP4、MXFP4/MXFP4。
+
+从分片 header 收集的元数据（此处不是实际权重数值）
+└─ tensors: dict[str, dict]
+   └─ "layers.0.ffn.experts.5.w13.codebooks"
+      ├─ dtype: str = "F8_E4M3"              safetensors 类型标识
+      ├─ shape: tuple = (128,128,16,2)       header 中的列表转换为元组
+      ├─ data_offsets: list[int]            相对分片数据区的字节范围 [start,end]
+      ├─ source_name: str                   完整源名称
+      └─ shard: str                         分片相对路径
+
+分类后的库存
+├─ inventory                               路由专家字段索引
+│  └─ (0,5,"w13")                          (layer, eid, projection) 元组键
+│     ├─ packed_indices → 对应元数据
+│     ├─ codebooks → 对应元数据
+│     └─ out_dim_scale → 对应元数据
+├─ roots                                   普通参数原始名称 → 元数据
+├─ canonical_roots                         普通参数标准化名称 → 元数据
+└─ mtp_tensors                             MTP 字段名称集合
+
+库存记录名称、类型、尺寸和位置；实际权重数值在后续 load_weights() 阶段读取。
+```
+
+## 权重加载类关系
+
+```text
+图例：A(B) 表示 A 继承 B；属性树表示持有；--创建/调用--> 表示依赖。
+范围：覆盖 VQ 主模型从配置创建、建模、参数分配到权重复制与后处理；省略方法参数。
+
+VllmConfig
+├─ model_config: ModelConfig
+│  └─ hf_config: 模型配置对象                 层数、维度、专家数等
+└─ quant_config: AscendVQ2A8Config(QuantizationConfig)
+   ├─ layers: dict[int, VQ2A8LayerSpec]        每层专家清单与量化类型
+   │  └─ specs: GS32ProjectionSpec            GateUp / Down 的尺寸规格
+   ├─ _startup_state: GS32StartupState        运行配置校验状态，未建立时为 None
+   └─ get_quant_method() --创建--> AscendFusedMoEMethod + GS32 Scheme
+
+NPUWorker(WorkerBase)
+└─ model_runner: NPUModelRunner(GPUModelRunner)
+   ├─ 持有上述 VllmConfig
+   └─ load_model() --调用--> DefaultModelLoader(BaseModelLoader)
+      ├─ create_model() --创建--> AscendDeepseekV4ForCausalLM(nn.Module, ...)
+      │  ├─ quant_config --------------------> 上述 AscendVQ2A8Config
+      │  ├─ model: DeepseekV4Model(nn.Module, EagleModelMixin)
+      │  │  ├─ embed_tokens: VocabParallelEmbedding
+      │  │  ├─ layers: 多个 DeepseekV4DecoderLayer(nn.Module)
+      │  │  │  ├─ self_attn: DeepseekV4Attention(nn.Module)
+      │  │  │  │  └─ 普通 Linear 层 --选择--> 已有 FP8 / 非量化方法
+      │  │  │  ├─ mlp: DeepseekV4MoE(nn.Module)
+      │  │  │  │  ├─ gate: ReplicatedLinear                Router 参数
+      │  │  │  │  ├─ shared_experts: DeepseekV2MLP(nn.Module)（按配置可无）
+      │  │  │  │  │  └─ 普通 Linear 层 --选择--> 已有 FP8 / 非量化方法
+      │  │  │  │  └─ experts: AscendMoERunner(MoERunner)
+      │  │  │  │     └─ routed_experts: AscendRoutedExperts(RoutedExperts)
+      │  │  │  │        ├─ quant_config ------> 上述 AscendVQ2A8Config
+      │  │  │  │        ├─ quant_method: AscendFusedMoEMethod(FusedMoEMethodBase)
+      │  │  │  │        │  └─ quant_method: AscendGS32FusedMoEScheme(AscendMoEScheme)
+      │  │  │  │        │     ├─ layer_spec --> 上述 VQ2A8LayerSpec
+      │  │  │  │        │     └─ placement: GS32ExpertPlacement
+      │  │  │  │        ├─ 加载期 Parameter               由 method.create_weights() 注册
+      │  │  │  │        ├─ vq2a8_full_ffn_bank: dict       加载后生成的 Tensor 集合
+      │  │  │  │        └─ vq2a8_weights: GS32ExpertWeights
+      │  │  │  │           └─ ops: _GroupedFullFFNOps      原生融合算子封装
+      │  │  │  └─ input_layernorm / post_attention_layernorm: RMSNorm
+      │  │  └─ norm: RMSNorm
+      │  └─ lm_head: ParallelLMHead
+      ├─ load_weights() --调用--> model.load_weights()
+      │  └─ _load_vq2a8_weights() --调用--> scheme.load_expert_tensor()
+      │     └─ scheme.weight_loader() --复制--> 上述加载期 Parameter 的本地槽位
+      └─ 加载后处理 --调用--> method.process_weights_after_loading()
+         └─ scheme.process_weights_after_loading()
+            └─ 构建 bank、释放源 Parameter，创建上述 GS32ExpertWeights
+
+基类补充（与上图对应，不表示对象持有）
+├─ QuantizationConfig(ABC)
+├─ BaseModelLoader(ABC)
+├─ GPUModelRunner(LoRAModelRunnerMixin)
+├─ RoutedExperts(PluggableLayer) → PluggableLayer(nn.Module)
+├─ FusedMoEMethodBase(QuantizeMethodBase) → QuantizeMethodBase(ABC)
+├─ AscendMoEScheme(ABC)
+├─ AscendFusedMoEMethod 与 Scheme 是持有关系，不是继承关系
+├─ 普通 Linear 的方法
+│  ├─ AscendLinearMethod(LinearMethodBase) → LinearMethodBase(QuantizeMethodBase)
+│  │  └─ 持有 AscendW8A8MXFP8DSDynamicLinearMethod（已有 ds_linear Scheme）
+│  │     └─ 继承 AscendW8A8MXFP8DynamicLinearMethod(AscendLinearScheme)
+│  │        └─ AscendLinearScheme(ABC)
+│  └─ AscendUnquantizedLinearMethod(WeightSwitchMixin, UnquantizedLinearMethod)
+├─ nn.Parameter(torch.Tensor)              权重张量类型，不是量化 Scheme
+└─ AscendDeepseekV4ForCausalLM 的其他直接基类
+   ├─ SupportsPP / SupportsLoRA / SupportsEagle3           上游能力接口
+   └─ DeepseekV2MixtureOfExperts(MixtureOfExperts)          MoE 元数据接口
+
+说明：数据类及 GS32ExpertWeights 未显式继承业务基类，直接继承 object。
+图中不展开原有 Linear、Embedding、Norm 的内部实现与全部祖先；量化接口和专家容器的基类已列出。
+```
+
 ## 上游加载接口
 
 上游调用方位于 vLLM 包中，不在当前 vLLM-Ascend 仓库内：

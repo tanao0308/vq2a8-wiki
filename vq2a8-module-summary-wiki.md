@@ -1,10 +1,10 @@
 # VQ2A8 框架接入模块汇总
 
-本文按启动与权重加载、路由、专家计算、运行时及公共路径五个模块，概括 VQ2A8 的框架接入逻辑。详细分支和版本边界见对应专题；运行时的 MRV2 异步有效性检查以专题记录的 `166a61cd1` 快照为准。
+本文按启动与权重加载、路由、专家计算、运行时及公共路径五个模块，概括 VQ2A8 的框架接入逻辑。以下调用语句以 `12d5a093f` 为准；专题中保留的历史快照与当前量化诊断开关边界需结合阅读。
 
 返回：[VQ2A8 分支结构与关键类](vq2a8-wiki.md)。
 
-图中文件路径以 `vllm_ascend/` 为根；标注“上游”的文件属于 vLLM。箭头表示阶段衔接，缩进表示该阶段内部的调用或条件分支；各图覆盖对应模块的完整主要流程。
+图中文件路径以 `vllm_ascend/` 为根；标注“上游”的文件属于 vLLM。箭头表示阶段衔接，缩进表示该阶段内部的调用或条件分支。五张图中的关键语句对照源码 `12d5a093f`；`...` 仅省略参数或无关代码，并非可直接运行的完整程序。量化诊断默认关闭，图中标明按开关执行的路径。
 
 ## 1. 启动与权重加载
 
@@ -13,32 +13,63 @@
 ```text
 NPUPlatform.pre_register_and_update()                       [platform.py]
   └─ 导入并注册 AscendVQ2A8Config                          [quantization/configs/vq2a8_config.py]
-       └─ 上游创建量化配置 → from_config() → 保存 source 配置
+       └─ quant_cls = get_quantization_config(model_config.quantization)
+            └─ quant_cls.from_config(hf_quant_config) → return cls(config)
   ↓
 NPUWorker.load_model()                                     [worker/worker.py]
   └─ NPUModelRunner.load_model()                           [worker/v2/model_runner.py]
        └─ 上游 BaseModelLoader.load_model()                [上游 model_loader/base_loader.py]
             ├─ 构建 AscendDeepseekV4ForCausalLM             [models/deepseek_v4/model.py]
-            │    ├─ bind_checkpoint()                     [quantization/configs/vq2a8_config.py]
-            │    │    ├─ 读取 config、索引与 safetensors header
-            │    │    └─ 校验专家、字段、shape/dtype，建立 VQ2A8LayerSpec
-            │    └─ 构建各层 AscendRoutedExperts           [ops/fused_moe/routed_experts.py]
-            │         └─ config.get_quant_method()         [quantization/configs/vq2a8_config.py]
+            │    ├─ if quant_config is not None and quant_config.get_name() == "vq2a8":
+            │    │    quant_config.bind_checkpoint(vllm_config.model_config)
+            │    │    → bind_checkpoint()                  [quantization/configs/vq2a8_config.py]
+            │    │    ├─ index = read_gs32_json(root / "model.safetensors.index.json")
+            │    │    ├─ weight_map = index.get("weight_map"); header = read_gs32_header(path)
+            │    │    └─ layers[layer] = VQ2A8LayerSpec(layer, expert_ids, specs, quant_types)
+            │    └─ self.model = self.model_cls(vllm_config=..., prefix=...) [models/deepseek_v4/model.py]
+            │         └─ make_layers(..., lambda prefix: DeepseekV4DecoderLayer(...), ...)
+            │              └─ self.mlp = DeepseekV4MoE(...)
+            │                   └─ self.experts = FusedMoEFactory(...)
+            │                        └─ 创建 AscendRoutedExperts [ops/fused_moe/routed_experts.py]
+            │         ↓ 专家层构造时调用 _get_quant_method()
+            │         return quant_config.get_quant_method(self, prefix, tid2eid=self.tid2eid)
+            │              → get_quant_method()           [quantization/configs/vq2a8_config.py]
             │              ├─ 校验运行配置，取得本层规格
-            │              └─ 创建 scheme，再包装为 AscendFusedMoEMethod
-            │                   └─ create_weights()       [quantization/method_adapters.py]
+            │              ├─ scheme_cls = get_scheme_class("VQ2A8_GS32", "moe")
+            │              ├─ scheme = scheme_cls(self.layer_spec(...), ...)
+            │              └─ return AscendFusedMoEMethod(scheme, layer.moe_config, tid2eid=tid2eid)
+            │                   ↓ 方法返回后，专家层的参数创建流程调用
+            │                   create_weights()          [quantization/method_adapters.py]
             │                        ├─ scheme.get_weight() [quantization/methods/w2a8/vq2a8_gs32.py]
-            │                        │    ├─ 确定 EP 放置  [quantization/methods/w2a8/vq2a8_gs32_ep.py]
-            │                        │    └─ 分配本 rank 专家字段
-            │                        └─ 注册 Parameter 和逐参数 weight_loader
-            ├─ 标准迭代器调用模型 load_weights()           [上游 model_loader/default_loader.py]
-            │    └─ _load_vq2a8_weights()                  [models/deepseek_v4/model.py]
-            │         ├─ 专家字段 → 本地槽位转换与复制     [quantization/methods/w2a8/vq2a8_gs32.py]
-            │         ├─ 普通参数 → 名称映射及已有 loader
-            │         └─ MTP 字段 → 主模型识别后跳过；检查加载完整性
+            │                        │    ├─ self.placement = gs32_expert_placement(...)
+            │                        │    │               [quantization/methods/w2a8/vq2a8_gs32_ep.py]
+            │                        │    └─ result[name] = torch.empty((len(ids), *shape), dtype=dtype)
+            │                        └─ param = torch.nn.Parameter(param_value, requires_grad=False)
+            │                             layer.register_parameter(param_key, param)
+            │                             set_weight_attrs(param, attrs)
+            ├─ self.load_weights(model, model_config)     [上游 model_loader/base_loader.py]
+            │    └─ model.load_weights(self.get_all_weights(model_config, model))
+            │         [上游 model_loader/default_loader.py]
+            │         → if self.quant_config is not None and self.quant_config.get_name() == "vq2a8":
+            │              return self._load_vq2a8_weights(weights) [models/deepseek_v4/model.py]
+            │         ├─ if source_name in self.quant_config.mtp_tensors: → continue
+            │         ├─ expert = parse_vq2a8_expert_name(source_name)
+            │         │    if expert is not None:
+            │         │         layer_index, expert_id, projection, field = expert
+            │         │         _, layer, scheme = expert_layers[layer_index]
+            │         │         if scheme.is_local_expert(expert_id):
+            │         │              scheme.load_expert_tensor(layer, expert_id, projection, field, value)
+            │         │    └─ param.data[self.parameter_experts[name][expert_id]].copy_(value)
+            │         │                                   [quantization/methods/w2a8/vq2a8_gs32.py]
+            │         ├─ 普通参数：name = self.quant_config.normalize_root_name(source_name)
+            │         │    └─ loader = getattr(param, "weight_loader", default_weight_loader)
+            │         │         loader(param, value) 或 loader(param, value, shard_id)
+            │         └─ 加载结束：scheme.validate_loaded(layer)；检查缺失源字段与参数
             └─ process_weights_after_loading()            [quantization/methods/w2a8/vq2a8_gs32.py]
                  ├─ build_full_ffn_bank()                  [quantization/methods/w2a8/vq2a8_gs32_full_ffn_layout.py]
-                 └─ 注册 bank、释放源参数、建立 GS32ExpertWeights
+                 ├─ layer.register_buffer(..., persistent=False)
+                 ├─ delattr(layer, name)  # 删除加载阶段的源 Parameter
+                 └─ layer.vq2a8_weights = GS32ExpertWeights(...)
   ↓
 runner 返回模型并绑定量化状态                              [worker/v2/model_runner.py]
   └─ initialize_quantization_validity()                    [ops/fused_moe/vq2a8_gs32.py]
@@ -53,26 +84,38 @@ runner 返回模型并绑定量化状态                              [worker/v2
 
 ```text
 前向上下文选择本轮通信方法                                 [ascend_forward_context.py]
-  └─ select_moe_comm_method()：满足条件及容量用 MC2，否则 AllGather
+  └─ select_moe_comm_method()
+       └─ if gs32_ep_uses_allgather(vllm_config):
+            ├─ moe_comm_type = MoECommType.ALLGATHER
+            └─ if gs32_mc2_enabled(vllm_config) and not is_draft_model
+                 and num_tokens is not None and mc2_tokens_capacity is not None
+                 and 0 < num_tokens <= min(mc2_tokens_capacity, vllm_config.scheduler_config.max_num_seqs):
+                    moe_comm_type = MoECommType.MC2
   ↓
 DeepseekV4MoE.forward()                                    [models/deepseek_v4/model.py]
   └─ AscendRoutedExperts.forward_impl()                    [ops/fused_moe/routed_experts.py]
        ├─ 通信 prepare() 准备输入                         [ops/fused_moe/moe_comm_method.py]
-       ├─ _select_experts() → topk_ids / topk_weights
+       ├─ topk_weights, topk_ids = self._select_experts(...)
        └─ AscendFusedMoEMethod.apply()                     [quantization/method_adapters.py]
             └─ AscendGS32FusedMoEScheme.apply()             [quantization/methods/w2a8/vq2a8_gs32.py]
                  └─ MoECommMethod.fused_experts()           [ops/fused_moe/moe_comm_method.py]
                       ├─ token_dispatch()                 [ops/fused_moe/token_dispatcher.py]
-                      │    ├─ MC2：VQ2A8 → quant_mode=4、count 模式
-                      │    │    └─ dispatch_v2 → E4M3 激活、scale、计数及合并元数据
-                      │    └─ AllGather：VQ2A8 不走通用 dispatch 量化
-                      │         └─ init_routing → BF16、count；按能力跳过 padding 清零
+                      │    ├─ MC2：if token_dispatch_input.quant.quant_type == QuantType.VQ2A8:
+                      │    │    quant_mode = 4；expert_token_nums_type = 1
+                      │    │    └─ output = torch_npu.npu_moe_distribute_dispatch_v2(**kwargs_mc2)
+                      │    └─ AllGather：with_quant = token_dispatch_input.quant.dispatch_with_quant
+                      │         VQ2A8 的该能力为 False，因此 quant_mode = -1
+                      │         ├─ DeviceOperator.npu_moe_init_routing(..., expert_tokens_num_type=1, ...)
+                      │         └─ if not token_dispatch_input.mlp_ignores_dispatch_padding:
+                      │              才执行 dispatcher 的 padding 清零
                       ├─ apply_moe_mlp()                  [ops/fused_moe/moe_mlp.py]
                       │    └─ VQ2A8 → GS32ExpertWeights.apply()
                       │         └─ 准备 counts / 激活 → FFN → 输出收尾
                       └─ token_combine()                  [ops/fused_moe/token_dispatcher.py]
-                           ├─ MC2：VQ2A8 combine quant_mode=0，合并 BF16 输出
-                           └─ AllGather：按行索引和 TopK 权重还原、合并
+                           ├─ MC2：if quant_type == QuantType.VQ2A8: → quant_mode = 0
+                           │    └─ torch_npu.npu_moe_distribute_combine_v2(**kwargs_mc2)
+                           └─ AllGather：DeviceOperator.npu_moe_token_unpermute(
+                                permuted_tokens=hidden_states, sorted_indices=..., probs=...)
   ↓
 通信 finalize() → routed output                           [ops/fused_moe/moe_comm_method.py]
   └─ 按模型配置与共享专家结果合并，返回后续模型计算
@@ -90,27 +133,35 @@ DeepseekV4MoE.forward()                                    [models/deepseek_v4/m
   ↓
 apply_moe_mlp()                                           [ops/fused_moe/moe_mlp.py]
   ├─ 非 VQ2A8 → 已有专家计算路径
-  └─ VQ2A8 → 校验权重对象及支持条件
+  └─ if mlp_compute_input.quant.quant_type == QuantType.VQ2A8:
+       vq2a8 = mlp_compute_input.weights.vq2a8；校验权重对象及支持条件
        └─ GS32ExpertWeights.apply()                        [ops/fused_moe/vq2a8_gs32.py]
             ├─ 校验输入、分组信息和图捕获容量
             └─ _apply_full_ffn()
-                 ├─ 空输入 → 空 BF16 输出并更新状态
+                 ├─ if not hidden.shape[0]:
+                 │    result = torch.zeros((hidden.shape[0], self.specs["down"].rows), ...)
+                 │    if self.enable_quantization_checks: → self._accept_validity(status)
+                 │    return result
                  └─ 非空输入
                       ├─ prepare_identity_metadata()      [ops/fused_moe/vq2a8_gs32_routes.py]
                       │    └─ 设备侧准备安全 counts、route_flags、有效行摘要
                       ├─ 激活准备                         [ops/fused_moe/vq2a8_gs32_activation.py]
-                      │    ├─ 无 dynamic_scale → prepare_unchecked()，BF16 转 MXFP8
-                      │    └─ 有 dynamic_scale → prepare_quantized()，检查已有 FP8/scale
+                      │    ├─ if dynamic_scale is None:
+                      │    │    data, scales, flags = self.activation.prepare_unchecked(...)
+                      │    └─ else:
+                      │         data, scales, flags = self.activation.prepare_quantized(...)
                       │         └─ 设备 kernel            [ops/triton/activation/vq2a8_gs32.py]
                       ├─ _GroupedFullFFNOps.full_ffn()     [ops/fused_moe/vq2a8_gs32.py]
                       │    └─ Torch / ACLNN 完整 FFN 算子
                       │         └─ GateUp → SwiGLU → 中间 MXFP8 量化 → Down
                       └─ finish_full_ffn()                [ops/fused_moe/vq2a8_gs32_activation.py]
-                           └─ 输出/padding处理、异常检查和 validity 写入
+                           ├─ self.activation.finish_full_ffn(...,
+                           │    enable_quantization_checks=self.enable_quantization_checks)
+                           └─ 始终定义 padding；ENABLE_CHECKS 控制数值诊断及归约
                                 └─ 设备 kernel           [ops/triton/activation/vq2a8_gs32.py]
   ↓
 同步检查或交由 runner 统一检查；捕获时持有中间资源          [ops/fused_moe/vq2a8_gs32.py]
-  └─ 返回 BF16 专家输出 → 公共 token_combine()             [ops/fused_moe/token_dispatcher.py]
+  └─ return output, None → 公共 token_combine()             [ops/fused_moe/token_dispatcher.py]
 ```
 
 详见：[专家计算调用适配](wiki/vq2a8-expert-compute-wiki.md)。
@@ -121,35 +172,47 @@ apply_moe_mlp()                                           [ops/fused_moe/moe_mlp
 
 ```text
 启动与构建
-  ├─ 校验 dtype、并行、图及功能组合                        [quantization/configs/vq2a8_config.py]
-  │    └─ 保存并复用启动一致性快照                         [quantization/methods/w2a8/vq2a8_gs32_startup.py]
+  ├─ options = validate_vq2a8_config(config)                [quantization/configs/vq2a8_config.py]
+  │    └─ self._startup_state = GS32StartupState(config, options)
+  │         已有同进程状态时：state.require_unchanged(config) [quantization/methods/w2a8/vq2a8_gs32_startup.py]
   ├─ 确定 TP-EP / DP-EP 下的完整专家归属                   [quantization/methods/w2a8/vq2a8_gs32_ep.py]
   ├─ 需要 DSpark 时校验并准备独立 draft 配置                [quantization/methods/w2a8/vq2a8_gs32_dspark.py]
-  │    └─ draft 构建及可选辅助状态基变换                   [worker/v2/spec_decode/dspark/speculator.py]
+  │    └─ vllm_config = prepare_vq2a8_dspark_config(vllm_config) [worker/v2/spec_decode/dspark/speculator.py]
+  │         if basis_path is not None: → load_draft_basis_inverse(...)
   │                                                       [models/deepseek_v4/draft_basis.py]
   └─ 加载主模型，绑定各层 validity                         [worker/model_runner_v1.py 或 worker/v2/model_runner.py]
   ↓
 KV 内存规划                                               [worker/worker.py]
-  ├─ 显式 KV 预算 → 使用指定预算
+  ├─ if kv_cache_memory_bytes := self.cache_config.kv_cache_memory_bytes:
+  │    self.model_runner.profile_run() → 按指定预算继续规划
   └─ 自动预算 → profile non-KV 内存
-       ├─ 满足 GS32 MRV2 条件 → 额外测量 decode 图内存      [worker/v2/graph_memory.py]
+       ├─ if not supports_gs32_graph_memory_profile(runner): → return 0
+       │                                                   [worker/v2/graph_memory.py]
        │    └─ 临时 KV/图探测，完成或异常时恢复状态
-       └─ 不满足 → 跳过额外探测；按既有规则规划 KV
+       └─ 满足时探测图内存并恢复状态；预算基数：
+            self.requested_memory - self.profiled_non_kv_memory - graph_memory
   ↓
 KV 初始化与 fresh-prefill 预热                             [worker/worker.py]
-  └─ runner 临时借用 KV 页、准备 prefill、执行并恢复状态    [worker/model_runner_v1.py 或 worker/v2/model_runner.py]
+  └─ with self.model_runner._gs32_prefill_warmup(num_tokens) as num_tokens:
+       latency_ms = self.profile_prefill_latency(num_tokens)
+       finally 中恢复状态                                 [worker/model_runner_v1.py 或 worker/v2/model_runner.py]
   ↓
 执行模式
-  ├─ enforce-eager → 不捕获 decode 图
+  ├─ self.model_config.enforce_eager 为 True → 不捕获 decode 图
   └─ 图模式 → warmup / capture / replay                   [worker/v2/aclgraph_utils.py、compilation/acl_graph.py]
        └─ 持有 FFN 图资源并检查路由容量                   [ops/fused_moe/vq2a8_gs32.py]
   ↓
 每轮请求执行                                              [worker/model_runner_v1.py 或 worker/v2/model_runner.py]
-  ├─ 重置 validity → 模型前向、通信及 FFN 写入状态
+  ├─ initialize_quantization_validity() 仅在 enable_quantization_checks=True 时绑定状态
+  ├─ if validity is not None: → validity.zero_()；本轮前向更新设备状态
   ├─ 按条件选择 AllGather / MC2                            [ascend_forward_context.py]
   ├─ 捕获时 → 记录设备操作，不做图内 CPU 状态读取
   ├─ 同步检查路径 → 检查完成后继续采样/交付
-  └─ 支持的 MRV2 异步路径（166a61cd1 快照）                [worker/v2/quantization_validity.py]
+  └─ 支持的 MRV2 异步路径                                  [worker/v2/quantization_validity.py]
+       if validity_state is not None and self._quantization_validity_pending
+          and self.execute_model_state is not None:
+            validity = AsyncQuantizationValidity(...)
+            output = validity.wrap_output(output)
        └─ 每步状态快照、TP 汇总与异步拷贝 → 输出交付前检查
   ↓
 返回推理结果；PD/KV 传输与异步调度按已校验的配置运行
@@ -164,23 +227,35 @@ KV 初始化与 fresh-prefill 预热                             [worker/worker.
 ```text
 公共模型与框架生命周期（各分支按条件触发）
   ├─ 模型构建                                             [models/deepseek_v4/model.py]
-  │    └─ GS32 或目标硬件能力满足 → 检查原生算子绑定       [models/deepseek_v4/native_ops.py]
+  │    └─ if getattr(quant_config, "is_gs32", False) or
+  │         get_current_hardware_profile().supports(HardwareCapability.DSV4_COMPRESSED_CACHE):
+  │           require_deepseek_v4_native_ops()               [models/deepseek_v4/native_ops.py]
   ├─ KV 规划
   │    ├─ get_dsv4_attn_kv_dtype()                         [attention/dsa_attn_kv_plan.py]
-  │    │    ├─ 目标 compressed-cache 硬件 → 按 Attention plan 解析
-  │    │    │    ├─ auto 对应 FP8 plan → E4M3
-  │    │    │    └─ 显式 BF16 → BF16
+  │    │    ├─ if _supports_dsv4_compressed_cache():
+  │    │    │    return torch.bfloat16 if is_a5_bf16_kv_enabled(vllm_config)
+  │    │    │           else torch.float8_e4m3fn
+  │    │    │    显式 BF16 走前项；auto 在该硬件上走 E4M3
   │    │    └─ 其他情况 → 通用解析；特殊量化走独立分支
   │    └─ 按实际 dtype 生成 KV cache spec                  [models/layer/attention/layer.py]
   ├─ Attention 前向                                       [attention/dsa_v1.py]
-  │    ├─ Q-A / KV：输入与投影满足共享条件
+  │    ├─ share_hs_mxfp8 = (write_swa_cache and hidden_states.dtype == torch.bfloat16
+  │    │    and hidden_states.ndim == 2
+  │    │    and self.cv_wq_a.can_share_mxfp8_input(self.cv_wkv))
   │    │    └─ 一次 MXFP8 量化 → 两个投影复用数据和 scale
-  │    ├─ Q-B / indexer：压缩比例、TopK 和投影条件满足
-  │    │    └─ 量化 qr → Q-B 使用 → indexer 条件满足时复用 [models/deepseek_v4/indexer.py]
+  │    ├─ share_qr_mxfp8 = (qr.dtype == torch.bfloat16 and qr.ndim == 2
+  │    │    and self.compress_ratio == 4 and self.indexer is not None
+  │    │    and not self.indexer.skip_topk
+  │    │    and self.cv_wq_b.can_share_mxfp8_input(self.indexer.cv_wq_b))
+  │    │    └─ if share_qr_mxfp8: → qr, qr_pertoken_scale = self.cv_wq_b.quantize(qr)
+  │    │         indexer 中再检查 qr_pertoken_scale is not None、qr.dtype 为 E4M3
+  │    │         及 self.cv_wq_b.can_share_mxfp8_input(self.cv_wq_b) 后复用
+  │    │                                                   [models/deepseek_v4/indexer.py]
   │    ├─ 兼容性判断：分组、scale 算法、通信、输入宽度等   [ops/cv_linear.py]
-  │    └─ 进入 DSpark SWA metadata 路径 → 使用逻辑索引
+  │    └─ DSpark SWA metadata：build_dspark_swa_indices(..., use_logical_indices=True)
   └─ 实际使用 CaMem allocator                             [device_allocator/camem.py]
-       └─ 按需导入扩展并检查库可用性
+       └─ return importlib.import_module("vllm_ascend.vllm_ascend_C")
+            except ImportError: → raise RuntimeError(...)
 
 辅助代码：小 query head 数补齐封装                         [attention/dsa_kv_quant.py]
   └─ 当前静态搜索未发现生产调用点，不接入上述已确认主流程
