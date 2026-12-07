@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1028" viewBox="0 0 1400 1028"
+     role="img" aria-labelledby="diagram-title diagram-description">
+  <title id="diagram-title">DeepSeek-V4-Flash-0731 推理部署用例图</title>
+  <desc id="diagram-description">部署人员可部署单卡混布服务或四卡 PD 分离服务。两种部署形态都启动推理实例，校验启动配置、加载 VQ2A8C8 权重并初始化 KV 缓存和预热。四卡 PD 分离另需配置 P/D 实例及两侧 KV 传输。调用方通过 HTTP 调用推理服务，测试人员对两种形态验收模型精度和部署性能。</desc>
+
+  <defs>
+    <style>
+      text {
+        font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+        fill: #172b3e;
+      }
+      .title { font-size: 34px; font-weight: 700; }
+      .subtitle { font-size: 19px; fill: #42576a; }
+      .boundary { fill: #f6f9fc; stroke: #657c90; stroke-width: 1.5; }
+      .system-label { font-size: 22px; font-weight: 700; }
+      .section { fill: #fff; stroke: #d6e0e8; stroke-width: 1.2; }
+      .deployment-section { fill: #f7fbff; stroke: #cadcea; }
+      .section-label { font-size: 16px; font-weight: 700; fill: #42576a; }
+      .actor-label { font-size: 19px; font-weight: 700; }
+      .case-label { font-size: 20px; font-weight: 700; }
+      .case-detail { font-size: 16px; fill: #42576a; }
+      .use-case { fill: #fff; stroke: #657c90; stroke-width: 1.6; }
+      .main-case { fill: #eaf5ff; stroke: #2775a7; stroke-width: 1.8; }
+      .association { fill: none; stroke: #475b6e; stroke-width: 1.9; }
+      .dependency {
+        fill: none; stroke: #396685; stroke-width: 1.7;
+        stroke-dasharray: 6 5; marker-end: url(#include-arrow);
+      }
+      .relation-label { font-size: 15px; fill: #396685; }
+      .legend { font-size: 16px; fill: #42576a; }
+    </style>
+    <g id="actor" fill="none" stroke="#233e56" stroke-width="2.5" stroke-linecap="round">
+      <circle cx="0" cy="-24" r="9"/>
+      <path d="M0 -15 V8 M-17 -5 H17 M0 8 L-13 25 M0 8 L13 25"/>
+    </g>
+    <marker id="include-arrow" markerWidth="10" markerHeight="12" refX="9" refY="6"
+            orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 L9 6 L1 11" fill="none" stroke="#396685" stroke-width="1.7"/>
+    </marker>
+  </defs>
+
+  <rect width="1400" height="1028" fill="#fff"/>
+  <text class="title" x="52" y="63">DeepSeek-V4-Flash-0731 推理部署用例图</text>
+  <text class="subtitle" x="54" y="98">昇腾 PR 标卡 · VQ2A8C8</text>
+
+  <rect class="boundary" x="216" y="124" width="1144" height="846" rx="10"/>
+  <text class="system-label" x="245" y="163">vLLM-Ascend 推理服务</text>
+
+  <rect class="section deployment-section" x="242" y="181" width="1092" height="393" rx="8"/>
+  <rect class="section" x="242" y="590" width="1092" height="118" rx="8"/>
+  <rect class="section" x="242" y="724" width="1092" height="226" rx="8"/>
+  <text class="section-label" x="263" y="209">服务部署</text>
+  <text class="section-label" x="263" y="618">推理调用</text>
+  <text class="section-label" x="263" y="752">部署验收</text>
+
+  <!-- Actor associations -->
+  <g class="association">
+    <path d="M123 372 H266 V263 H302 M266 372 V496 H302"/>
+    <path d="M123 654 H302"/>
+    <path d="M123 837 H302"/>
+  </g>
+
+  <g text-anchor="middle">
+    <use href="#actor" x="106" y="377"/>
+    <text class="actor-label" x="106" y="428">部署人员</text>
+
+    <use href="#actor" x="106" y="659"/>
+    <text class="actor-label" x="106" y="704">推理服务调用方</text>
+
+    <use href="#actor" x="106" y="842"/>
+    <text class="actor-label" x="106" y="893">测试人员</text>
+  </g>
+
+  <!-- Required use cases for deployment and acceptance -->
+  <g>
+    <path class="dependency" d="M614 273 L695 319"/>
+    <path class="dependency" d="M592 473 L705 349"/>
+    <path class="dependency" d="M920 311 L1020 250"/>
+    <path class="dependency" d="M942 331 H1014"/>
+    <path class="dependency" d="M920 351 L1020 418"/>
+    <path class="dependency" d="M618 498 L685 515"/>
+    <path class="dependency" d="M946 525 L1014 532"/>
+
+    <path class="dependency" d="M612 825 L964 801"/>
+    <path class="dependency" d="M612 849 L964 876"/>
+  </g>
+
+  <g class="relation-label" text-anchor="middle">
+    <text x="663" y="276">«include»</text>
+    <text x="687" y="421">«include»</text>
+    <text x="948" y="268">«include»</text>
+    <text x="980" y="320">«include»</text>
+    <text x="982" y="363">«include»</text>
+    <text x="655" y="483">«include»</text>
+    <text x="980" y="517">«include»</text>
+
+    <text x="801" y="801">«include»</text>
+    <text x="801" y="851">«include»</text>
+  </g>
+
+  <g text-anchor="middle">
+    <ellipse class="use-case main-case" cx="460" cy="263" rx="158" ry="42"/>
+    <text class="case-label" x="460" y="258">部署单卡混布服务</text>
+    <text class="case-detail" x="460" y="282">Prefill / Decode 同卡 · 无需专家卸载</text>
+
+    <ellipse class="use-case main-case" cx="460" cy="496" rx="158" ry="42"/>
+    <text class="case-label" x="460" y="491">部署四卡 PD 分离服务</text>
+    <text class="case-detail" x="460" y="515">分别启动 Prefill 与 Decode 实例</text>
+
+    <ellipse class="use-case" cx="815" cy="331" rx="127" ry="36"/>
+    <text class="case-label" x="815" y="338">启动推理实例</text>
+
+    <ellipse class="use-case" cx="1161" cy="239" rx="147" ry="37"/>
+    <text class="case-label" x="1161" y="234">校验启动配置</text>
+    <text class="case-detail" x="1161" y="256">运行参数与量化配置</text>
+
+    <ellipse class="use-case" cx="1161" cy="334" rx="147" ry="37"/>
+    <text class="case-label" x="1161" y="329">加载 VQ2A8C8 权重</text>
+    <text class="case-detail" x="1161" y="351">读取检查点并校验权重完整性</text>
+
+    <ellipse class="use-case" cx="1161" cy="429" rx="147" ry="37"/>
+    <text class="case-label" x="1161" y="424">初始化 KV 缓存并预热</text>
+    <text class="case-detail" x="1161" y="446">按显存预算分配 KV · Prefill 预热</text>
+
+    <ellipse class="use-case" cx="815" cy="521" rx="132" ry="36"/>
+    <text class="case-label" x="815" y="516">配置 P/D 实例</text>
+    <text class="case-detail" x="815" y="538">每侧两卡 · TP2/DP1/EP2</text>
+
+    <ellipse class="use-case" cx="1161" cy="532" rx="147" ry="34"/>
+    <text class="case-label" x="1161" y="527">配置 P/D 间 KV 传输</text>
+    <text class="case-detail" x="1161" y="549">使用框架 KV connector</text>
+
+    <ellipse class="use-case" cx="460" cy="654" rx="158" ry="36"/>
+    <text class="case-label" x="460" y="649">调用推理服务</text>
+    <text class="case-detail" x="460" y="671">通过 HTTP 提交请求并接收结果</text>
+
+    <ellipse class="use-case" cx="460" cy="837" rx="158" ry="43"/>
+    <text class="case-label" x="460" y="832">执行部署验收</text>
+    <text class="case-detail" x="460" y="855">覆盖单卡混布与四卡 PD 分离</text>
+
+    <ellipse class="use-case" cx="1134" cy="793" rx="174" ry="36"/>
+    <text class="case-label" x="1134" y="788">验证模型精度</text>
+    <text class="case-detail" x="1134" y="810">按评测集统计任务得分</text>
+
+    <ellipse class="use-case" cx="1134" cy="884" rx="174" ry="36"/>
+    <text class="case-label" x="1134" y="879">验证部署性能</text>
+    <text class="case-detail" x="1134" y="900">TTFT / TPOT / 吞吐 · 同源 W4A8C8 基线</text>
+  </g>
+
+  <g class="legend">
+    <path class="association" d="M245 994 H295"/>
+    <text x="308" y="1000">参与者关联</text>
+    <path class="dependency" d="M471 994 H521"/>
+    <text x="534" y="1000">«include» 必须执行的用例</text>
+  </g>
+</svg>
