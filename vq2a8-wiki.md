@@ -8,6 +8,7 @@
 专题文档：
 
 - [框架接入模块汇总](vq2a8-module-summary-wiki.md)：概括启动与权重加载、路由、专家计算、运行时及公共路径五个模块。
+- [关键技术方案](wiki/vq2a8-key-technical-solutions-wiki.md)：VQ2/MXFP4 混合量化示意与框架层完整专家常驻方案。
 - [DeepSeek-V4 模型结构与类关系](wiki/deepseek-v4-model-structure.md)：语言模型封装、Decoder、Attention、MoE 的继承和组合关系。
 - [启动与权重加载流程](wiki/vq2a8-weight-loading-wiki.md)：量化配置、checkpoint 库存、参数加载与打包。
 - [MoE 路由接入与调用关系](wiki/vq2a8-routing-wiki.md)：选专家、token 分发、VQ 专家计算和结果合并。

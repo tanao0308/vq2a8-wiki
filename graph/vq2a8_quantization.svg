@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="988" viewBox="0 0 1440 988" role="img" aria-labelledby="title description">
+  <title id="title">VQ2 编码示例与混精推理计算</title>
+  <desc id="description">VQ2 每个 32×32 权重块共享 16 个二维 FP8 码字。示例字节 0xA3 的低四位查码字 3，高四位查码字 10，恢复同一输入列上连续四行的分量并分别应用行缩放。VQ2 或 MXFP4 压缩权重与 MXFP8 激活进入完整 FFN 算子，输出 BF16。</desc>
+  <defs>
+    <style>
+      text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #173148; }
+      .title { font-size: 32px; font-weight: 700; }
+      .subtitle { font-size: 18px; fill: #506577; }
+      .section-title { font-size: 22px; font-weight: 700; }
+      .label { font-size: 20px; font-weight: 700; }
+      .detail { font-size: 18px; fill: #425c71; }
+      .mono { font-family: Consolas, "Courier New", monospace; font-size: 21px; }
+      .small { font-size: 16px; fill: #506577; }
+      .panel { fill: #f7fafc; stroke: #cbd9e5; stroke-width: 1.5; }
+      .box { fill: #fff; stroke: #8da6bb; stroke-width: 1.5; }
+      .blue { fill: #edf6ff; stroke: #377eaf; }
+      .arrow { fill: none; stroke: #397da9; stroke-width: 2; marker-end: url(#arrow); }
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 L8 5 L1 9" fill="none" stroke="#397da9" stroke-width="2"/>
+    </marker>
+  </defs>
+  <rect width="1440" height="988" fill="#fff"/>
+  <text class="title" x="48" y="61">VQ2 编码示例与混精推理计算</text>
+  <text class="subtitle" x="48" y="98">DeepSeek-V4-Flash-0731 · 路由专家权重量化</text>
+
+  <rect class="panel" x="40" y="130" width="1360" height="454" rx="12"/>
+  <text class="section-title" x="66" y="169">VQ2 用一个 4-bit 索引表示两个权重分量</text>
+  <text class="detail" x="66" y="202">每个 32×32 权重块共享一份码本，含 16 个二维 FP8 E4M3FN 向量</text>
+
+  <rect class="box blue" x="75" y="246" width="260" height="218" rx="9"/>
+  <g text-anchor="middle">
+    <text class="label" x="205" y="282">packed_indices</text>
+    <text class="mono" x="205" y="329" style="font-size:38px;font-weight:700">0xA3</text>
+    <text class="detail" x="205" y="379">低 4 bit = 3</text>
+    <text class="detail" x="205" y="427">高 4 bit = 10</text>
+  </g>
+
+  <path class="arrow" d="M335 301 L454 284"/>
+  <path class="arrow" d="M335 412 L454 414"/>
+  <text class="small" x="365" y="274">低位查表</text>
+  <text class="small" x="365" y="399">高位查表</text>
+
+  <rect class="box" x="454" y="242" width="352" height="88" rx="9"/>
+  <rect class="box" x="454" y="372" width="352" height="88" rx="9"/>
+  <g text-anchor="middle">
+    <text class="label" x="630" y="274">码字 3</text>
+    <text class="mono" x="630" y="307">[ 1.0, -0.5 ]</text>
+    <text class="label" x="630" y="404">码字 10</text>
+    <text class="mono" x="630" y="437">[ 2.0, -1.5 ]</text>
+  </g>
+
+  <path class="arrow" d="M806 286 H942"/>
+  <path class="arrow" d="M806 416 H942"/>
+  <text class="small" x="826" y="272">逐行缩放</text>
+  <text class="small" x="826" y="402">逐行缩放</text>
+
+  <rect class="box" x="942" y="242" width="420" height="88" rx="9"/>
+  <rect class="box" x="942" y="372" width="420" height="88" rx="9"/>
+  <g class="mono" text-anchor="middle">
+    <text x="1152" y="278">Ŵ[n,   j] =  1.0 × scale[n]</text>
+    <text x="1152" y="310">Ŵ[n+1, j] = -0.5 × scale[n+1]</text>
+    <text x="1152" y="408">Ŵ[n+2, j] =  2.0 × scale[n+2]</text>
+    <text x="1152" y="440">Ŵ[n+3, j] = -1.5 × scale[n+3]</text>
+  </g>
+
+  <text class="detail" x="76" y="510">8 bit 索引 → 两次查表 → 同一输入列、连续四行的四个权重分量</text>
+  <text class="small" x="76" y="548">数值仅作示意。索引平均占 2 bit/权重，码本与行 scale 另有存储开销。</text>
+
+  <rect class="panel" x="40" y="608" width="1360" height="338" rx="12"/>
+  <text class="section-title" x="66" y="650">压缩权重常驻，融合算子按需解码并计算</text>
+
+  <rect class="box blue" x="75" y="700" width="345" height="92" rx="9"/>
+  <g text-anchor="middle">
+    <text class="label" x="247" y="735">VQ2 / MXFP4 混精权重</text>
+    <text class="detail" x="247" y="766">GateUp / Down 分别指定格式</text>
+  </g>
+  <rect class="box" x="75" y="823" width="345" height="84" rx="9"/>
+  <g text-anchor="middle">
+    <text class="label" x="247" y="856">MXFP8 激活</text>
+    <text class="detail" x="247" y="887">E4M3 数据 + K32 E8M0 scale</text>
+  </g>
+
+  <path class="arrow" d="M420 746 H496 V768 H550"/>
+  <path class="arrow" d="M420 865 H496 V826 H550"/>
+
+  <rect class="box blue" x="550" y="710" width="470" height="188" rx="10"/>
+  <g text-anchor="middle">
+    <text class="label" x="785" y="750">完整 FFN 算子</text>
+    <text class="detail" x="785" y="791">GateUp → SwiGLU</text>
+    <text class="detail" x="785" y="827">→ 中间 MXFP8 量化 → Down</text>
+    <text class="small" x="785" y="866">消费压缩权重与精度位图</text>
+  </g>
+  <path class="arrow" d="M1020 803 H1112"/>
+  <rect class="box" x="1112" y="757" width="250" height="92" rx="9"/>
+  <g text-anchor="middle">
+    <text class="label" x="1237" y="793">BF16 专家输出</text>
+    <text class="detail" x="1237" y="825">交回公共 Combine</text>
+  </g>
+  <text class="small" x="48" y="977">交付字段、逻辑恢复关系与算子计算路径示意，完整格式以 source-v3 导出规范为准。</text>
+</svg>
