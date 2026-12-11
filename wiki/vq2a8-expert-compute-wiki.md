@@ -2,7 +2,7 @@
 
 [模块汇总](../vq2a8-module-summary-wiki.md) · [分支总览](../vq2a8-wiki.md)
 
-专家计算的整体调用图和融合技术方案见模块汇总。本文展开算子适配类、输入输出契约、字节视图及图资源边界，对照 `8e12a806a` 的路由融合量化实现。
+专家计算的整体调用图和融合技术方案见模块汇总。本文展开算子适配类、输入输出契约、字节视图及图资源边界，对照 `d9da7cf1a`。
 
 ## 原生算子注册边界
 
@@ -113,8 +113,17 @@ _GroupedFullFFNOps
 
 一次算子调用完成 `GateUp → SwiGLU → 中间 MXFP8 量化 → Down`，仅返回 BF16 专家输出，中间 scale 不通过原生接口返回。低层实现位于 [csrc 算子目录](../../vllm-ascend-vq2a8/csrc/gmm/mixed_w2_w4_grouped_matmul_swiglu_quant_down_weight_nz)，不在本文展开。
 
-### 4. 有效性检查与图生命周期
+### 4. 可选量化诊断与图资源
 
-`finish_full_ffn()` 始终处理输出 padding；仅开启 `enable_quantization_checks` 时，结合输入、路由和最终输出状态检查非有限值并写入每层 validity。`GS32ExpertWeights` 在没有延迟检查的情况下同步检查；runner 初始化后可把各层标志绑定为整模型状态，按 runner 路径统一检查。
+量化诊断是默认关闭的附加检查，设置 `additional_config.vq2a8.enable_quantization_checks=true` 后启用。专家路径检查可观察的输入、路由状态和最终输出，失败写入布尔标记；原生 FFN 未暴露的中间 scale 不在该接口的检查范围内。`finish_full_ffn()` 始终定义输出 padding，关闭诊断也保留必要的输入清洗。
+
+| 修改文件（相对代码仓库） | 专家侧改动 |
+| --- | --- |
+| `vllm_ascend/ops/fused_moe/vq2a8_gs32.py` | `_GroupedFullFFNOps.prepare_quantized()` 清洗已量化输入；`finish_full_ffn()` 定义输出 padding 并按开关检查状态；`GS32ExpertWeights` 管理每层标记，未交给 runner 延迟检查时自行检查。`initialize_quantization_validity()` 为各层绑定 runner 提供的状态视图，`check_quantization_validity()` 读取聚合结果。 |
+| `vllm_ascend/ops/triton/activation/vq2a8_gs32_routes.py` | 执行设备端输入清洗、输出 padding 和可选数值检查，将检查结果写入设备状态。 |
+
+这里的“检查”用于发现异常并抛错，不评估答案语义，也不修复量化精度。runner 在什么位置重置和消费这些标记，以及 MRV2 怎样随异步输出交付，见[运行时文档](vq2a8-runtime-wiki.md#1-可选量化诊断runner-在交付结果前处理检查结果)。
 
 图捕获时，`capture_owners` 持有本次捕获使用的输入、输出和中间 Tensor；捕获期还会检查路由行容量。普通 eager 的输入和中间对象按当前流的异步生命周期管理。`graph_row_capacity` 是 decode 图捕获容量约束，不是普通 eager prefill 的固定行数上限。
+
+该资源持有逻辑修改于 `vllm_ascend/ops/fused_moe/vq2a8_gs32.py`。运行时对象引用框架 `moe_config`，通过只读属性取得本地容量和是否允许 EP padding；不再保存对应标量副本。调用时的 SwiGLU limit 直接与已加载 `full_ffn_bank["swiglu_limit"]` 比较，防止调用配置与打包结果不一致；bank 的算子配置在加载后保持不变。

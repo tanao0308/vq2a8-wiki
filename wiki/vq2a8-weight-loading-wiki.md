@@ -109,7 +109,8 @@ NPUWorker(WorkerBase)
       │  │  │  │        ├─ quant_method: AscendFusedMoEMethod(FusedMoEMethodBase)
       │  │  │  │        │  └─ quant_method: AscendGS32FusedMoEScheme(AscendMoEScheme)
       │  │  │  │        │     ├─ layer_spec --> 上述 VQ2A8LayerSpec
-      │  │  │  │        │     └─ placement: GS32ExpertPlacement
+      │  │  │  │        │     ├─ moe_config --> 框架共享的 FusedMoEConfig
+      │  │  │  │        │     └─ expert_map --> 框架 ExpertMapManager 的映射
       │  │  │  │        ├─ 加载期 Parameter               由 method.create_weights() 注册
       │  │  │  │        ├─ vq2a8_full_ffn_bank: dict       加载后生成的 Tensor 集合
       │  │  │  │        └─ vq2a8_weights: GS32ExpertWeights
@@ -200,7 +201,7 @@ layer.quant_types["down"][1]     # "mxfp4"
 
 `root_tensors` 以 checkpoint 中的源名称为键，`root_by_name` 以标准化后的模型名称为键；值是同一类 tensor 元数据，包括 `dtype`、`shape`、`source_name` 和 `shard` 等。它们用于检查普通权重并选择 Linear 的加载与执行方式，不等于实际权重数值。
 
-这些状态分阶段填充：`__init__()` 保存 `source_config` 并初始化空库存；`bind_checkpoint()` 读取索引及 safetensors header，填充 `weight_map`、`layers` 等；构建专家层时 `validate_runtime_config()` 校验并创建 `_startup_state`。LayerSpec 的 `expert_ids` 是全局库存；EP 下各 rank 的本地专家选择在 scheme 中完成。
+这些状态分阶段填充：`__init__()` 保存 `source_config` 并初始化空库存；`bind_checkpoint()` 读取索引及 safetensors header，填充 `weight_map`、`layers` 等；构建专家层时 `validate_runtime_config()` 校验并创建 `_startup_state`。LayerSpec 的 `expert_ids` 是全局库存；EP 下 scheme 根据框架映射过滤本地专家，不再自行计算专家归属。
 
 ### 与其他配置对比
 
@@ -244,3 +245,29 @@ scheme.loaded_experts["w13_packed_zn"]     # {0, 1}
 ```
 
 这些映射记录的是专家身份、槽位和加载状态，不是权重数值。源字段名到内部参数名的对应关系由 `SOURCE_TO_NATIVE` 定义；各投影和量化类型分别分配对应字段。
+
+## 专家归属与参数分配
+
+每张 EP 卡加载自己负责的完整专家，专家矩阵不做 TP 切分。构建专家层时，框架已经建立 `ExpertMapManager`；VQ 直接使用其中全局到本地编号的映射，过滤远端专家并组织本地参数。原 `GS32ExpertPlacement` 与独立的 `vq2a8_gs32_ep.py` 已删除。
+
+| 修改文件（相对代码仓库） | 加载侧职责 |
+| --- | --- |
+| `vllm_ascend/quantization/configs/vq2a8_config.py` | 校验整专家 EP 等配置边界；创建 scheme 时传入框架专家映射和共享 `moe_config`。 |
+| `vllm_ascend/quantization/methods/w2a8/vq2a8_gs32.py` | `_validate_expert_layout()` 校验 GS32 所需布局；`get_weight()` 按框架归属与量化类型分配参数；加载时使用 `parameter_experts` 定位类型专属槽位。 |
+| `vllm_ascend/quantization/method_adapters.py` | 将 scheme 分配的张量注册为 Parameter，并附加加载器等属性。 |
+
+`parameter_experts` 保存全局专家到某个量化参数槽位的映射。例如本地专家 0、2 使用 VQ2，1 使用 MXFP4，则 VQ2 参数槽位可为 `{0: 0, 2: 1}`，MXFP4 参数槽位为 `{1: 0}`。这些槽位与框架的本地专家编号含义不同，需要保留。
+
+本地容量和 EP 规模直接复用 `moe_config.num_local_experts`、`moe_config.ep_size`。SwiGLU limit 取框架层的 `swiglu_limit`，打包结果保存对应算子配置；改变专家归属或打包配置需要重新加载和捕获图。
+
+## DSpark draft 配置与基变换权重
+
+VQ target 使用独立的原始 DeepSeek-V4 FP8/FP4 draft。加载前检查 draft 的配置、模型几何、辅助层和权重索引，并构造独立量化身份，避免 draft 继承 target 的 VQ 配置。结构检查不能证明两个 checkpoint 的来源一致。
+
+| 修改文件（相对代码仓库） | 加载侧职责 |
+| --- | --- |
+| `vllm_ascend/quantization/methods/w2a8/vq2a8_gs32_dspark.py` | `validate_vq2a8_dspark_config()` 校验兼容性；`prepare_vq2a8_dspark_config()` 准备独立 draft 配置及适用的图桶。 |
+| `vllm_ascend/models/deepseek_v4/draft_basis.py`（新增） | 校验并读取 `dspark_draft_basis` 指定的基变换数据，提供辅助状态恢复函数。 |
+| `vllm_ascend/models/deepseek_v4/dspark.py` | 构建 draft 模型时加载可选逆变换并注册 `target_basis_inverse` buffer；draft 投影使用恢复后的辅助状态。 |
+
+仅在显式配置相应基变换数据时启用恢复；它解决 VQ target 辅助状态与原始 draft 投影的基不一致问题。运行入口见[运行时文档](vq2a8-runtime-wiki.md#5-dspark-的运行入口)。

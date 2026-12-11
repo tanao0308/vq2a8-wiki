@@ -15,6 +15,7 @@
 - [专家计算调用适配](wiki/vq2a8-expert-compute-wiki.md)：权重对象、FFN 算子接入、输入准备和有效性检查。
 - [运行时接入与修改清单](wiki/vq2a8-runtime-wiki.md)：启动、预热、图和 KV 内存、有效性检查、并行及 DSpark。
 - [配套公共路径修改](wiki/vq2a8-common-paths-wiki.md)：DSV4 KV、Attention 输入复用、原生绑定和内存分配适配。
+- [DSV4 attention 输出拷贝消除（Task 132224）](wiki/dsv4-attention-output-copy-optimization.md)：独立记录中间结果拷贝的代码证据、候选方案及待验证条件。
 
 ## 关键文件目录树
 

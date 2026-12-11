@@ -2,7 +2,18 @@
 
 [模块汇总](../vq2a8-module-summary-wiki.md#2-路由接入) · [分支总览](../vq2a8-wiki.md)
 
-整体调用顺序和 AllGather / MC2 接入流程统一见模块汇总。本文保留类关系、参数语义及量化接口约定；代码细节以 `vllm-ascend-vq2a8` 的 `978b036f9`（v0.5 PR 分支）为参照，与汇总中的历史快照存在版本差异。
+整体调用顺序和 AllGather / MC2 接入流程统一见模块汇总。本文保留类关系、参数语义及量化接口约定；代码细节以 `vllm-ascend-vq2a8` 的 `d9da7cf1a` 为参照，与汇总中的历史快照存在版本差异。
+
+## 通信选择与修改文件
+
+GS32 EP 以 AllGather 为回退路径。满足硬件、并行配置、非 draft 等条件且 `0 < num_tokens <= mc2_tokens_capacity` 时选择 MC2；token 容量不再额外用 `max_num_seqs` 截断。各 rank 根据框架协调后的 token 规模做一致选择。该选择发生在路由通信准备阶段。
+
+| 修改文件（相对代码仓库） | 路由侧改动 |
+| --- | --- |
+| `vllm_ascend/ascend_forward_context.py` | `is_gs32_ep_enabled()`、`gs32_mc2_enabled()` 和 `select_moe_comm_method()` 判断 GS32 通信路径及 MC2 容量。 |
+| `vllm_ascend/ops/fused_moe/moe_comm_method.py` | 编排 Dispatch、专家计算与 Combine，传递量化类型、scale 和 padding 能力。 |
+| `vllm_ascend/ops/fused_moe/token_dispatcher.py` | GS32 的 MC2/AllGather 融合量化分支、scale 传递及 BF16 Combine 特判。 |
+| `vllm_ascend/ops/fused_moe/dataclass/moe_quant.py` | 定义量化参数与通用 `dispatch_with_quant` 判定；VQ2A8 使用 dispatcher 的专属分支。 |
 
 ## 路由类关系与职责
 
@@ -73,7 +84,7 @@ y_dtype = torch.float8_e4m3fn          # 激活采用 FP8 E4M3
 
 它在一次调用中完成 hidden_states 量化和分发，减少独立量化调用与通信数据量。当前默认输入 BF16；FP16 使用同一配置也输出相同类型，但数值不保证相同。已有 FP8 输入不能直接视为透传：当前分支传 `scales=None`，未适配原 scale 的传递。
 
-AllGather 保持 BF16 分组，之后由专家包装层独立量化；两条路径最终都满足上述原生 FFN 输入约定。`_GroupedFullFFNOps.full_ffn()` 将激活按 E4M3 视图、scale 按 E8M0 视图及 `[M,K/64,2]` 布局传入。**`view(dtype)` 不做数值转换，不能只把 `y_dtype` 改成 E5M2。**
+AllGather 接收 BF16，在 `npu_moe_init_routing()` 中通过 VQ 专属的 `quant_mode=3` 融合分组与 MXFP8 量化，并返回 scale；该编号与 MC2 Dispatch 的模式 4 分属不同接口。两条路径均向专家传递 E4M3 激活及 K32 E8M0 scale。`_GroupedFullFFNOps.full_ffn()` 将激活按 E4M3 视图、scale 按 E8M0 视图及 `[M,K/64,2]` 布局传入。**`view(dtype)` 不做数值转换，不能只把 `y_dtype` 改成 E5M2。**
 
 其他 Dispatch 模式仅作对照，支持范围取决于硬件和 CANN/torch_npu 版本；这些编号不能套用于 Combine 或 `npu_moe_init_routing()`。
 
@@ -117,10 +128,12 @@ Combine 复用本次 Dispatch 保存的辅助映射和接收计数，将 `ep_rec
 
 [TokenDispatcherWithAllGather](../../vllm-ascend-vq2a8/vllm_ascend/ops/fused_moe/token_dispatcher.py) 根据 `expert_map` 屏蔽非本地专家的路由权重，并根据 EP rank 和本地专家数确定 `active_expert_range`。`npu_moe_init_routing()` 输出分组 token、`expanded_row_idx` 和专家 count，count 随后转换为 int64；Combine 使用保存的行索引和路由权重调用 unpermute。
 
-VQ2A8 不在通用 `dispatch_with_quant` 集合中，因此 AllGather 的 `with_quant=False`、`quant_mode=-1`，返回的 `dynamic_scale=None`；MC2 的融合量化由其独立特判决定，不能从此属性推断 MC2 行为。属性定义见 [moe_quant.py](../../vllm-ascend-vq2a8/vllm_ascend/ops/fused_moe/dataclass/moe_quant.py)。
+VQ2A8 不在通用 `dispatch_with_quant` 集合中，但 AllGather 仍通过 `is_vq2a8` 专属分支设置 `quant_mode=3` 并返回 `dynamic_scale`；MC2 则通过自身特判设置 Dispatch 模式 4。不能从通用 `with_quant=False` 推断 VQ 不量化。属性定义见 [moe_quant.py](../../vllm-ascend-vq2a8/vllm_ascend/ops/fused_moe/dataclass/moe_quant.py)。
 
 Dispatch 是否清零未使用行取决于本次调用的 `mlp_ignores_dispatch_padding`，而不是 dispatcher 的永久状态，因为 target 和 draft 可能共享 dispatcher。只有下游声明能够跳过无效输入行并定义输出 padding 时，才跳过此清零；普通路径对 FP8 使用字节视图处理，避免标量 masked-fill 的 dtype 限制。
 
 ## Dispatch 与专家计算的接口边界
 
 `prepare_identity_metadata()` 在 Dispatch 完成后、专家 FFN 之前执行，消费已有分组信息，并非重新选择专家。它依赖本地完整专家 bank 按逻辑顺序排列，生成安全 counts、路由状态和有效行摘要，因此不需要额外构造行 gather/inverse。输入与输出契约见 [专家计算细节](vq2a8-expert-compute-wiki.md)。
+
+修改文件为 `vllm_ascend/ops/fused_moe/vq2a8_gs32_routes.py`（Python 接口、形状和类型约束）及 `vllm_ascend/ops/triton/activation/vq2a8_gs32_routes.py`（设备端 counts、有效行和状态计算）。数值诊断受 `enable_quantization_checks` 控制，元数据构造和安全输入准备仍是计算路径的一部分。
