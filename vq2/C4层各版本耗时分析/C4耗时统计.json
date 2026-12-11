@@ -1,0 +1,1644 @@
+{
+  "baseline": {
+    "path": "C:\\Users\\t00958607\\Desktop\\profiling\\vq2a8\\基线ascend版本\\ep0\\kernel_details.csv",
+    "stream": "26",
+    "candidate_count": 1532,
+    "sample_count": 100,
+    "median": {
+      "ffn": 159.43,
+      "layer": 414.838,
+      "span": 186.984,
+      "layer_span": 458.621,
+      "shared_sum": 0.0,
+      "core_shared_overlap": 0.0
+    },
+    "types": {
+      "Fill": [
+        0.0,
+        0.0
+      ],
+      "ZerosLike": [
+        0.0,
+        0.0
+      ],
+      "MoeInitRoutingV3": [
+        0.0,
+        0.0
+      ],
+      "MoeDistributeDispatchV3": [
+        1.0,
+        15.811
+      ],
+      "MoeDistributeCombineV3": [
+        1.0,
+        10.97
+      ],
+      "GroupedMatmul": [
+        2.0,
+        51.132
+      ],
+      "SwigluGroupQuant": [
+        2.0,
+        7.412
+      ],
+      "QuantBatchMatmulV3": [
+        2.0,
+        17.485
+      ],
+      "DynamicMxQuant": [
+        1.0,
+        3.921
+      ],
+      "mixed_w2w4_moe_ffn_v4": [
+        0.0,
+        0.0
+      ],
+      "_prepare_activation_kernel": [
+        0.0,
+        0.0
+      ],
+      "_prepare_routed_quantized_kernel": [
+        0.0,
+        0.0
+      ],
+      "_prefill_metadata_kernel": [
+        0.0,
+        0.0
+      ],
+      "_sanitize_device_counts_kernel": [
+        0.0,
+        0.0
+      ],
+      "_finish_full_ffn_kernel": [
+        0.0,
+        0.0
+      ],
+      "_reduce_full_ffn_validity_kernel": [
+        0.0,
+        0.0
+      ],
+      "MoeFinalizeRoutingV2": [
+        0.0,
+        0.0
+      ]
+    },
+    "sample11": {
+      "shared_sum": 0.0,
+      "core_shared_overlap": 0.0,
+      "ffn": 157.834,
+      "layer": 415.016,
+      "span": 184.935,
+      "layer_span": 458.521,
+      "lines": [
+        4157,
+        4199,
+        4219
+      ],
+      "types": {
+        "HcPre": [
+          1,
+          11.257
+        ],
+        "RmsNorm": [
+          1,
+          2.907
+        ],
+        "Cast": [
+          1,
+          1.959
+        ],
+        "MatMulV3": [
+          1,
+          10.061
+        ],
+        "ConcatD": [
+          2,
+          5.109999999999999
+        ],
+        "MoeGatingTopKHash": [
+          1,
+          3.223
+        ],
+        "MoeDistributeDispatchV3": [
+          1,
+          15.344
+        ],
+        "GroupedMatmul": [
+          2,
+          43.623000000000005
+        ],
+        "SwigluGroupQuant": [
+          2,
+          7.687
+        ],
+        "MoeDistributeCombineV3": [
+          1,
+          26.903
+        ],
+        "DynamicMxQuant": [
+          1,
+          3.952
+        ],
+        "QuantBatchMatmulV3": [
+          2,
+          17.394
+        ],
+        "ForeachAddList": [
+          1,
+          4.685
+        ],
+        "HcPost": [
+          1,
+          3.729
+        ]
+      },
+      "other": []
+    }
+  },
+  "vq_off": {
+    "path": "C:\\Users\\t00958607\\Desktop\\profiling\\vq2a8\\ascend vq版本关闭vq量化\\ep0\\kernel_details.csv",
+    "stream": "26",
+    "candidate_count": 1532,
+    "sample_count": 100,
+    "median": {
+      "ffn": 160.544,
+      "layer": 410.757,
+      "span": 188.06,
+      "layer_span": 454.553,
+      "shared_sum": 0.0,
+      "core_shared_overlap": 0.0
+    },
+    "types": {
+      "Fill": [
+        0.0,
+        0.0
+      ],
+      "ZerosLike": [
+        0.0,
+        0.0
+      ],
+      "MoeInitRoutingV3": [
+        0.0,
+        0.0
+      ],
+      "MoeDistributeDispatchV3": [
+        1.0,
+        15.885
+      ],
+      "MoeDistributeCombineV3": [
+        1.0,
+        10.58
+      ],
+      "GroupedMatmul": [
+        2.0,
+        52.172
+      ],
+      "SwigluGroupQuant": [
+        2.0,
+        7.354
+      ],
+      "QuantBatchMatmulV3": [
+        2.0,
+        17.515
+      ],
+      "DynamicMxQuant": [
+        1.0,
+        3.955
+      ],
+      "mixed_w2w4_moe_ffn_v4": [
+        0.0,
+        0.0
+      ],
+      "_prepare_activation_kernel": [
+        0.0,
+        0.0
+      ],
+      "_prepare_routed_quantized_kernel": [
+        0.0,
+        0.0
+      ],
+      "_prefill_metadata_kernel": [
+        0.0,
+        0.0
+      ],
+      "_sanitize_device_counts_kernel": [
+        0.0,
+        0.0
+      ],
+      "_finish_full_ffn_kernel": [
+        0.0,
+        0.0
+      ],
+      "_reduce_full_ffn_validity_kernel": [
+        0.0,
+        0.0
+      ],
+      "MoeFinalizeRoutingV2": [
+        0.0,
+        0.0
+      ]
+    },
+    "sample11": {
+      "shared_sum": 0.0,
+      "core_shared_overlap": 0.0,
+      "ffn": 155.205,
+      "layer": 409.342,
+      "span": 181.813,
+      "layer_span": 451.829,
+      "lines": [
+        4319,
+        4359,
+        4379
+      ],
+      "types": {
+        "HcPre": [
+          1,
+          12.142
+        ],
+        "RmsNorm": [
+          1,
+          2.686
+        ],
+        "Cast": [
+          1,
+          1.605
+        ],
+        "MatMulV3": [
+          1,
+          10.118
+        ],
+        "ConcatD": [
+          2,
+          4.822
+        ],
+        "MoeGatingTopKHash": [
+          1,
+          3.887
+        ],
+        "MoeDistributeDispatchV3": [
+          1,
+          16.703
+        ],
+        "GroupedMatmul": [
+          2,
+          42.717
+        ],
+        "SwigluGroupQuant": [
+          2,
+          6.767
+        ],
+        "MoeDistributeCombineV3": [
+          1,
+          24.281
+        ],
+        "DynamicMxQuant": [
+          1,
+          3.875
+        ],
+        "QuantBatchMatmulV3": [
+          2,
+          17.734
+        ],
+        "ForeachAddList": [
+          1,
+          4.201
+        ],
+        "HcPost": [
+          1,
+          3.667
+        ]
+      },
+      "other": []
+    }
+  },
+  "vq": {
+    "path": "C:\\Users\\t00958607\\Desktop\\profiling\\vq2a8\\ascend vq版本开启vq量化\\ep0\\kernel_details.csv",
+    "stream": "8",
+    "candidate_count": 1616,
+    "sample_count": 100,
+    "median": {
+      "ffn": 212.62,
+      "layer": 465.275,
+      "span": 234.819,
+      "layer_span": 506.466,
+      "shared_sum": 0.0,
+      "core_shared_overlap": 0.0
+    },
+    "types": {
+      "Fill": [
+        1.0,
+        21.607
+      ],
+      "ZerosLike": [
+        1.0,
+        2.338
+      ],
+      "MoeInitRoutingV3": [
+        1.0,
+        10.23
+      ],
+      "MoeDistributeDispatchV3": [
+        0.0,
+        0.0
+      ],
+      "MoeDistributeCombineV3": [
+        0.0,
+        0.0
+      ],
+      "GroupedMatmul": [
+        0.0,
+        0.0
+      ],
+      "SwigluGroupQuant": [
+        0.0,
+        0.0
+      ],
+      "QuantBatchMatmulV3": [
+        2.0,
+        18.062
+      ],
+      "DynamicMxQuant": [
+        2.0,
+        6.233
+      ],
+      "mixed_w2w4_moe_ffn_v4": [
+        1.0,
+        51.26
+      ],
+      "_prepare_activation_kernel": [
+        1.0,
+        5.048
+      ],
+      "_prepare_routed_quantized_kernel": [
+        0.0,
+        0.0
+      ],
+      "_prefill_metadata_kernel": [
+        1.0,
+        5.606
+      ],
+      "_sanitize_device_counts_kernel": [
+        1.0,
+        2.331
+      ],
+      "_finish_full_ffn_kernel": [
+        1.0,
+        4.819
+      ],
+      "_reduce_full_ffn_validity_kernel": [
+        1.0,
+        1.847
+      ],
+      "MoeFinalizeRoutingV2": [
+        1.0,
+        3.384
+      ]
+    },
+    "sample11": {
+      "shared_sum": 0.0,
+      "core_shared_overlap": 0.0,
+      "ffn": 214.866,
+      "layer": 472.352,
+      "span": 230.821,
+      "layer_span": 503.952,
+      "lines": [
+        5279,
+        5319,
+        5358
+      ],
+      "types": {
+        "HcPre": [
+          1,
+          12.498
+        ],
+        "RmsNorm": [
+          1,
+          2.731
+        ],
+        "Cast": [
+          3,
+          5.099
+        ],
+        "MatMulV3": [
+          1,
+          11.657
+        ],
+        "MoeGatingTopKHash": [
+          1,
+          4.392
+        ],
+        "Index": [
+          1,
+          3.053
+        ],
+        "NotEqual": [
+          1,
+          2.469
+        ],
+        "Mul": [
+          3,
+          5.238
+        ],
+        "MoeInitRoutingV3": [
+          1,
+          10.85
+        ],
+        "Range": [
+          1,
+          2.466
+        ],
+        "ReduceSum": [
+          1,
+          4.01
+        ],
+        "GreaterEqual": [
+          1,
+          2.571
+        ],
+        "MaskedFill": [
+          1,
+          3.371
+        ],
+        "_prefill_metadata_kernel": [
+          1,
+          6.149
+        ],
+        "_prepare_activation_kernel": [
+          1,
+          5.399
+        ],
+        "_sanitize_device_counts_kernel": [
+          1,
+          2.015
+        ],
+        "ZerosLike": [
+          1,
+          2.636
+        ],
+        "Fill": [
+          1,
+          21.456
+        ],
+        "mixed_w2w4_moe_ffn_v4": [
+          1,
+          51.158
+        ],
+        "_finish_full_ffn_kernel": [
+          1,
+          5.484
+        ],
+        "_reduce_full_ffn_validity_kernel": [
+          1,
+          1.557
+        ],
+        "MoeFinalizeRoutingV2": [
+          1,
+          3.619
+        ],
+        "DynamicMxQuant": [
+          2,
+          6.008
+        ],
+        "QuantBatchMatmulV3": [
+          2,
+          18.066
+        ],
+        "ClipByValueV2": [
+          2,
+          3.7560000000000002
+        ],
+        "Muls": [
+          2,
+          4.8149999999999995
+        ],
+        "Sigmoid": [
+          1,
+          2.289
+        ],
+        "Add": [
+          1,
+          1.933
+        ],
+        "ForeachAddList": [
+          1,
+          4.371
+        ],
+        "HcPost": [
+          1,
+          3.75
+        ]
+      },
+      "other": []
+    }
+  },
+  "fill": {
+    "path": "C:\\Users\\t00958607\\Desktop\\profiling\\vq2a8\\ascend vq版本开启vq量化+fill消除\\kernel_details.csv",
+    "stream": "8",
+    "candidate_count": 1616,
+    "sample_count": 100,
+    "median": {
+      "ffn": 190.52,
+      "layer": 444.6,
+      "span": 212.213,
+      "layer_span": 483.979,
+      "shared_sum": 0.0,
+      "core_shared_overlap": 0.0
+    },
+    "types": {
+      "Fill": [
+        0.0,
+        0.0
+      ],
+      "ZerosLike": [
+        1.0,
+        2.4
+      ],
+      "MoeInitRoutingV3": [
+        1.0,
+        10.081
+      ],
+      "MoeDistributeDispatchV3": [
+        0.0,
+        0.0
+      ],
+      "MoeDistributeCombineV3": [
+        0.0,
+        0.0
+      ],
+      "GroupedMatmul": [
+        0.0,
+        0.0
+      ],
+      "SwigluGroupQuant": [
+        0.0,
+        0.0
+      ],
+      "QuantBatchMatmulV3": [
+        2.0,
+        18.202
+      ],
+      "DynamicMxQuant": [
+        2.0,
+        6.266
+      ],
+      "mixed_w2w4_moe_ffn_v4": [
+        1.0,
+        51.543
+      ],
+      "_prepare_activation_kernel": [
+        1.0,
+        4.979
+      ],
+      "_prepare_routed_quantized_kernel": [
+        0.0,
+        0.0
+      ],
+      "_prefill_metadata_kernel": [
+        1.0,
+        5.557
+      ],
+      "_sanitize_device_counts_kernel": [
+        1.0,
+        2.276
+      ],
+      "_finish_full_ffn_kernel": [
+        1.0,
+        4.947
+      ],
+      "_reduce_full_ffn_validity_kernel": [
+        1.0,
+        2.064
+      ],
+      "MoeFinalizeRoutingV2": [
+        1.0,
+        3.353
+      ]
+    },
+    "sample11": {
+      "shared_sum": 0.0,
+      "core_shared_overlap": 0.0,
+      "ffn": 192.919,
+      "layer": 450.131,
+      "span": 208.276,
+      "layer_span": 481.264,
+      "lines": [
+        5214,
+        5254,
+        5292
+      ],
+      "types": {
+        "HcPre": [
+          1,
+          14.095
+        ],
+        "RmsNorm": [
+          1,
+          2.813
+        ],
+        "Cast": [
+          3,
+          5.1850000000000005
+        ],
+        "MatMulV3": [
+          1,
+          10.79
+        ],
+        "MoeGatingTopKHash": [
+          1,
+          4.096
+        ],
+        "Index": [
+          1,
+          3.97
+        ],
+        "NotEqual": [
+          1,
+          2.711
+        ],
+        "Mul": [
+          3,
+          5.381
+        ],
+        "MoeInitRoutingV3": [
+          1,
+          10.727
+        ],
+        "Range": [
+          1,
+          1.609
+        ],
+        "ReduceSum": [
+          1,
+          3.994
+        ],
+        "GreaterEqual": [
+          1,
+          2.543
+        ],
+        "MaskedFill": [
+          1,
+          3.465
+        ],
+        "_prefill_metadata_kernel": [
+          1,
+          5.235
+        ],
+        "_prepare_activation_kernel": [
+          1,
+          4.41
+        ],
+        "_sanitize_device_counts_kernel": [
+          1,
+          1.585
+        ],
+        "ZerosLike": [
+          1,
+          2.408
+        ],
+        "mixed_w2w4_moe_ffn_v4": [
+          1,
+          51.462
+        ],
+        "_finish_full_ffn_kernel": [
+          1,
+          4.517
+        ],
+        "_reduce_full_ffn_validity_kernel": [
+          1,
+          1.983
+        ],
+        "MoeFinalizeRoutingV2": [
+          1,
+          3.721
+        ],
+        "DynamicMxQuant": [
+          2,
+          6.2330000000000005
+        ],
+        "QuantBatchMatmulV3": [
+          2,
+          18.053
+        ],
+        "ClipByValueV2": [
+          2,
+          3.319
+        ],
+        "Muls": [
+          2,
+          4.848
+        ],
+        "Sigmoid": [
+          1,
+          2.712
+        ],
+        "Add": [
+          1,
+          2.202
+        ],
+        "ForeachAddList": [
+          1,
+          4.629
+        ],
+        "HcPost": [
+          1,
+          4.223
+        ]
+      },
+      "other": []
+    }
+  },
+  "dispatch_off": {
+    "path": "C:\\Users\\t00958607\\Desktop\\profiling\\vq2a8\\vq+fill消除+dispatch关闭\\ep0\\kernel_details.csv",
+    "stream": "8",
+    "candidate_count": 1490,
+    "sample_count": 100,
+    "median": {
+      "ffn": 228.418,
+      "layer": 529.465,
+      "span": 272.396,
+      "layer_span": 575.968,
+      "shared_sum": 0.0,
+      "core_shared_overlap": 0.0
+    },
+    "types": {
+      "Fill": [
+        1.0,
+        1.825
+      ],
+      "ZerosLike": [
+        0.0,
+        0.0
+      ],
+      "MoeInitRoutingV3": [
+        1.0,
+        14.061
+      ],
+      "MoeDistributeDispatchV3": [
+        0.0,
+        0.0
+      ],
+      "MoeDistributeCombineV3": [
+        0.0,
+        0.0
+      ],
+      "GroupedMatmul": [
+        0.0,
+        0.0
+      ],
+      "SwigluGroupQuant": [
+        0.0,
+        0.0
+      ],
+      "QuantBatchMatmulV3": [
+        2.0,
+        31.058
+      ],
+      "DynamicMxQuant": [
+        2.0,
+        6.774
+      ],
+      "mixed_w2w4_moe_ffn_v4": [
+        1.0,
+        69.746
+      ],
+      "_prepare_activation_kernel": [
+        0.0,
+        0.0
+      ],
+      "_prepare_routed_quantized_kernel": [
+        1.0,
+        4.269
+      ],
+      "_prefill_metadata_kernel": [
+        1.0,
+        6.169
+      ],
+      "_sanitize_device_counts_kernel": [
+        1.0,
+        2.389
+      ],
+      "_finish_full_ffn_kernel": [
+        1.0,
+        5.67
+      ],
+      "_reduce_full_ffn_validity_kernel": [
+        1.0,
+        2.058
+      ],
+      "MoeFinalizeRoutingV2": [
+        1.0,
+        3.933
+      ]
+    },
+    "sample11": {
+      "shared_sum": 0.0,
+      "core_shared_overlap": 0.0,
+      "ffn": 215.489,
+      "layer": 521.941,
+      "span": 278.148,
+      "layer_span": 587.633,
+      "lines": [
+        5415,
+        5454,
+        5495
+      ],
+      "types": {
+        "HcPre": [
+          1,
+          11.33
+        ],
+        "RmsNorm": [
+          1,
+          2.884
+        ],
+        "Cast": [
+          4,
+          6.148
+        ],
+        "MatMulV3": [
+          1,
+          10.201
+        ],
+        "MoeGatingTopKHash": [
+          1,
+          4.825
+        ],
+        "Index": [
+          1,
+          3.137
+        ],
+        "NotEqual": [
+          1,
+          2.525
+        ],
+        "Mul": [
+          4,
+          8.950999999999999
+        ],
+        "IsFinite": [
+          1,
+          2.507
+        ],
+        "ReduceAll": [
+          1,
+          3.437
+        ],
+        "Fill": [
+          1,
+          1.619
+        ],
+        "SelectV2": [
+          1,
+          2.225
+        ],
+        "MoeInitRoutingV3": [
+          1,
+          14.537
+        ],
+        "_prefill_metadata_kernel": [
+          1,
+          6.459
+        ],
+        "_prepare_routed_quantized_kernel": [
+          1,
+          4.022
+        ],
+        "_sanitize_device_counts_kernel": [
+          1,
+          2.439
+        ],
+        "mixed_w2w4_moe_ffn_v4": [
+          1,
+          55.676
+        ],
+        "_finish_full_ffn_kernel": [
+          1,
+          5.573
+        ],
+        "_reduce_full_ffn_validity_kernel": [
+          1,
+          1.779
+        ],
+        "MoeFinalizeRoutingV2": [
+          1,
+          4.198
+        ],
+        "DynamicMxQuant": [
+          2,
+          6.664
+        ],
+        "QuantBatchMatmulV3": [
+          2,
+          31.698
+        ],
+        "ClipByValueV2": [
+          2,
+          4.146
+        ],
+        "Muls": [
+          2,
+          4.805
+        ],
+        "Sigmoid": [
+          1,
+          2.319
+        ],
+        "Add": [
+          1,
+          2.823
+        ],
+        "ForeachAddList": [
+          1,
+          4.491
+        ],
+        "HcPost": [
+          1,
+          4.071
+        ]
+      },
+      "other": []
+    }
+  },
+  "dispatch": {
+    "path": "C:\\Users\\t00958607\\Desktop\\profiling\\vq2a8\\vq+fill消除+dispatch合并\\ep0\\kernel_details.csv",
+    "stream": "20",
+    "candidate_count": 1322,
+    "sample_count": 100,
+    "median": {
+      "ffn": 221.317,
+      "layer": 520.326,
+      "span": 223.34,
+      "layer_span": 525.528,
+      "shared_sum": 0.0,
+      "core_shared_overlap": 0.0
+    },
+    "types": {
+      "Fill": [
+        0.0,
+        0.0
+      ],
+      "ZerosLike": [
+        0.0,
+        0.0
+      ],
+      "MoeInitRoutingV3": [
+        0.0,
+        0.0
+      ],
+      "MoeDistributeDispatchV3": [
+        1.0,
+        16.7
+      ],
+      "MoeDistributeCombineV3": [
+        1.0,
+        11.96
+      ],
+      "GroupedMatmul": [
+        0.0,
+        0.0
+      ],
+      "SwigluGroupQuant": [
+        0.0,
+        0.0
+      ],
+      "QuantBatchMatmulV3": [
+        2.0,
+        30.405
+      ],
+      "DynamicMxQuant": [
+        2.0,
+        6.983
+      ],
+      "mixed_w2w4_moe_ffn_v4": [
+        1.0,
+        68.811
+      ],
+      "_prepare_activation_kernel": [
+        0.0,
+        0.0
+      ],
+      "_prepare_routed_quantized_kernel": [
+        1.0,
+        3.878
+      ],
+      "_prefill_metadata_kernel": [
+        1.0,
+        6.546
+      ],
+      "_sanitize_device_counts_kernel": [
+        1.0,
+        2.284
+      ],
+      "_finish_full_ffn_kernel": [
+        1.0,
+        5.7
+      ],
+      "_reduce_full_ffn_validity_kernel": [
+        1.0,
+        2.119
+      ],
+      "MoeFinalizeRoutingV2": [
+        0.0,
+        0.0
+      ]
+    },
+    "sample11": {
+      "shared_sum": 0.0,
+      "core_shared_overlap": 0.0,
+      "ffn": 224.998,
+      "layer": 530.079,
+      "span": 226.83,
+      "layer_span": 534.934,
+      "lines": [
+        4973,
+        5012,
+        5039
+      ],
+      "types": {
+        "HcPre": [
+          1,
+          11.192
+        ],
+        "RmsNorm": [
+          1,
+          2.724
+        ],
+        "Cast": [
+          1,
+          1.59
+        ],
+        "MatMulV3": [
+          1,
+          10.709
+        ],
+        "MoeGatingTopKHash": [
+          1,
+          5.086
+        ],
+        "MoeDistributeDispatchV3": [
+          1,
+          17.495
+        ],
+        "_prefill_metadata_kernel": [
+          1,
+          5.275
+        ],
+        "_prepare_routed_quantized_kernel": [
+          1,
+          3.879
+        ],
+        "_sanitize_device_counts_kernel": [
+          1,
+          2.415
+        ],
+        "mixed_w2w4_moe_ffn_v4": [
+          1,
+          54.589
+        ],
+        "_finish_full_ffn_kernel": [
+          1,
+          5.799
+        ],
+        "_reduce_full_ffn_validity_kernel": [
+          1,
+          1.782
+        ],
+        "MoeDistributeCombineV3": [
+          1,
+          39.832
+        ],
+        "DynamicMxQuant": [
+          2,
+          7.171
+        ],
+        "QuantBatchMatmulV3": [
+          2,
+          31.107999999999997
+        ],
+        "ClipByValueV2": [
+          2,
+          3.7649999999999997
+        ],
+        "Muls": [
+          2,
+          4.696999999999999
+        ],
+        "Sigmoid": [
+          1,
+          2.163
+        ],
+        "Mul": [
+          2,
+          3.605
+        ],
+        "Add": [
+          1,
+          1.869
+        ],
+        "ForeachAddList": [
+          1,
+          4.541
+        ],
+        "HcPost": [
+          1,
+          3.712
+        ]
+      },
+      "other": []
+    }
+  },
+  "multi": {
+    "path": "C:\\Users\\t00958607\\Desktop\\profiling\\vq2a8\\vq+fill消除+dispatch合并+共享专家多流\\ep0\\kernel_details.csv",
+    "stream": "2",
+    "candidate_count": 1280,
+    "sample_count": 100,
+    "median": {
+      "ffn": 157.481,
+      "layer": 410.555,
+      "span": 184.969,
+      "layer_span": 457.339,
+      "shared_sum": 89.62,
+      "core_shared_overlap": 46.282
+    },
+    "types": {
+      "Fill": [
+        0.0,
+        0.0
+      ],
+      "ZerosLike": [
+        0.0,
+        0.0
+      ],
+      "MoeInitRoutingV3": [
+        0.0,
+        0.0
+      ],
+      "MoeDistributeDispatchV3": [
+        1.0,
+        16.388
+      ],
+      "MoeDistributeCombineV3": [
+        1.0,
+        12.668
+      ],
+      "GroupedMatmul": [
+        0.0,
+        0.0
+      ],
+      "SwigluGroupQuant": [
+        0.0,
+        0.0
+      ],
+      "QuantBatchMatmulV3": [
+        0.0,
+        0.0
+      ],
+      "DynamicMxQuant": [
+        0.0,
+        0.0
+      ],
+      "mixed_w2w4_moe_ffn_v4": [
+        1.0,
+        50.172
+      ],
+      "_prepare_activation_kernel": [
+        0.0,
+        0.0
+      ],
+      "_prepare_routed_quantized_kernel": [
+        1.0,
+        3.731
+      ],
+      "_prefill_metadata_kernel": [
+        1.0,
+        6.488
+      ],
+      "_sanitize_device_counts_kernel": [
+        1.0,
+        1.946
+      ],
+      "_finish_full_ffn_kernel": [
+        1.0,
+        5.626
+      ],
+      "_reduce_full_ffn_validity_kernel": [
+        1.0,
+        1.934
+      ],
+      "MoeFinalizeRoutingV2": [
+        0.0,
+        0.0
+      ]
+    },
+    "sample11": {
+      "shared_sum": 90.445,
+      "core_shared_overlap": 48.204,
+      "ffn": 154.687,
+      "layer": 412.057,
+      "span": 181.538,
+      "layer_span": 454.733,
+      "lines": [
+        5147,
+        5187,
+        5218
+      ],
+      "types": {
+        "HcPre": [
+          1,
+          11.817
+        ],
+        "RmsNorm": [
+          1,
+          2.518
+        ],
+        "Cast": [
+          1,
+          1.525
+        ],
+        "MatMulV3": [
+          1,
+          10.636
+        ],
+        "PadV3": [
+          2,
+          10.36
+        ],
+        "MoeGatingTopKHash": [
+          1,
+          4.724
+        ],
+        "MoeDistributeDispatchV3": [
+          1,
+          15.794
+        ],
+        "_prefill_metadata_kernel": [
+          1,
+          6.092
+        ],
+        "_prepare_routed_quantized_kernel": [
+          1,
+          3.7
+        ],
+        "_sanitize_device_counts_kernel": [
+          1,
+          1.59
+        ],
+        "mixed_w2w4_moe_ffn_v4": [
+          1,
+          48.248
+        ],
+        "_finish_full_ffn_kernel": [
+          1,
+          5.496
+        ],
+        "_reduce_full_ffn_validity_kernel": [
+          1,
+          1.432
+        ],
+        "MoeDistributeCombineV3": [
+          1,
+          19.122
+        ],
+        "Muls": [
+          1,
+          2.748
+        ],
+        "ForeachAddList": [
+          1,
+          4.69
+        ],
+        "HcPost": [
+          1,
+          4.195
+        ]
+      },
+      "other": [
+        [
+          "191",
+          "DynamicMxQuant",
+          16.638,
+          12.374
+        ],
+        [
+          "191",
+          "QuantBatchMatmulV3",
+          29.082,
+          11.225
+        ],
+        [
+          "191",
+          "ClipByValueV2",
+          58.409,
+          2.333
+        ],
+        [
+          "191",
+          "ClipByValueV2",
+          60.764,
+          1.522
+        ],
+        [
+          "191",
+          "Muls",
+          62.308,
+          1.871
+        ],
+        [
+          "191",
+          "Sigmoid",
+          64.201,
+          2.536
+        ],
+        [
+          "191",
+          "Mul",
+          66.759,
+          2.209
+        ],
+        [
+          "191",
+          "Add",
+          68.99,
+          2.058
+        ],
+        [
+          "191",
+          "Mul",
+          71.07,
+          44.583
+        ],
+        [
+          "191",
+          "DynamicMxQuant",
+          115.675,
+          2.61
+        ],
+        [
+          "191",
+          "QuantBatchMatmulV3",
+          125.836,
+          7.124
+        ],
+        [
+          "N/A",
+          "hcom_allGather_AicpuKernel",
+          144.951,
+          9.403
+        ],
+        [
+          "N/A",
+          "hcom_allReduce_AicpuKernel",
+          157.258,
+          11.011
+        ]
+      ]
+    }
+  },
+  "multi_ep1": {
+    "path": "C:\\Users\\t00958607\\Desktop\\profiling\\vq2a8\\vq+fill消除+dispatch合并+共享专家多流\\ep1\\kernel_details.csv",
+    "stream": "2",
+    "candidate_count": 1280,
+    "sample_count": 100,
+    "median": {
+      "ffn": 148.526,
+      "layer": 403.549,
+      "span": 184.965,
+      "layer_span": 457.13,
+      "shared_sum": 91.424,
+      "core_shared_overlap": 48.361
+    },
+    "types": {
+      "Fill": [
+        0.0,
+        0.0
+      ],
+      "ZerosLike": [
+        0.0,
+        0.0
+      ],
+      "MoeInitRoutingV3": [
+        0.0,
+        0.0
+      ],
+      "MoeDistributeDispatchV3": [
+        1.0,
+        15.898
+      ],
+      "MoeDistributeCombineV3": [
+        1.0,
+        8.346
+      ],
+      "GroupedMatmul": [
+        0.0,
+        0.0
+      ],
+      "SwigluGroupQuant": [
+        0.0,
+        0.0
+      ],
+      "QuantBatchMatmulV3": [
+        0.0,
+        0.0
+      ],
+      "DynamicMxQuant": [
+        0.0,
+        0.0
+      ],
+      "mixed_w2w4_moe_ffn_v4": [
+        1.0,
+        49.868
+      ],
+      "_prepare_activation_kernel": [
+        0.0,
+        0.0
+      ],
+      "_prepare_routed_quantized_kernel": [
+        1.0,
+        3.711
+      ],
+      "_prefill_metadata_kernel": [
+        1.0,
+        6.979
+      ],
+      "_sanitize_device_counts_kernel": [
+        1.0,
+        2.083
+      ],
+      "_finish_full_ffn_kernel": [
+        1.0,
+        5.669
+      ],
+      "_reduce_full_ffn_validity_kernel": [
+        1.0,
+        1.833
+      ],
+      "MoeFinalizeRoutingV2": [
+        0.0,
+        0.0
+      ]
+    },
+    "sample11": {
+      "shared_sum": 97.66,
+      "core_shared_overlap": 52.4,
+      "ffn": 150.082,
+      "layer": 407.654,
+      "span": 181.134,
+      "layer_span": 455.092,
+      "lines": [
+        5147,
+        5187,
+        5218
+      ],
+      "types": {
+        "HcPre": [
+          1,
+          11.768
+        ],
+        "RmsNorm": [
+          1,
+          2.191
+        ],
+        "Cast": [
+          1,
+          1.667
+        ],
+        "MatMulV3": [
+          1,
+          10.471
+        ],
+        "PadV3": [
+          2,
+          8.59
+        ],
+        "MoeGatingTopKHash": [
+          1,
+          7.558
+        ],
+        "MoeDistributeDispatchV3": [
+          1,
+          15.513
+        ],
+        "_prefill_metadata_kernel": [
+          1,
+          7.085
+        ],
+        "_prepare_routed_quantized_kernel": [
+          1,
+          3.724
+        ],
+        "_sanitize_device_counts_kernel": [
+          1,
+          2.71
+        ],
+        "mixed_w2w4_moe_ffn_v4": [
+          1,
+          52.422
+        ],
+        "_finish_full_ffn_kernel": [
+          1,
+          5.681
+        ],
+        "_reduce_full_ffn_validity_kernel": [
+          1,
+          1.475
+        ],
+        "MoeDistributeCombineV3": [
+          1,
+          8.509
+        ],
+        "Muls": [
+          1,
+          2.468
+        ],
+        "ForeachAddList": [
+          1,
+          4.536
+        ],
+        "HcPost": [
+          1,
+          3.714
+        ]
+      },
+      "other": [
+        [
+          "191",
+          "DynamicMxQuant",
+          16.43,
+          12.698
+        ],
+        [
+          "191",
+          "QuantBatchMatmulV3",
+          29.198,
+          11.147
+        ],
+        [
+          "191",
+          "ClipByValueV2",
+          58.816,
+          2.604
+        ],
+        [
+          "191",
+          "ClipByValueV2",
+          61.442,
+          1.615
+        ],
+        [
+          "191",
+          "Muls",
+          63.079,
+          2.286
+        ],
+        [
+          "191",
+          "Sigmoid",
+          65.387,
+          1.631
+        ],
+        [
+          "191",
+          "Mul",
+          67.04,
+          1.875
+        ],
+        [
+          "191",
+          "Add",
+          68.937,
+          2.356
+        ],
+        [
+          "191",
+          "Mul",
+          71.315,
+          1.591
+        ],
+        [
+          "191",
+          "DynamicMxQuant",
+          72.928,
+          52.638
+        ],
+        [
+          "191",
+          "QuantBatchMatmulV3",
+          132.829,
+          7.219
+        ],
+        [
+          "N/A",
+          "hcom_allGather_AicpuKernel",
+          141.399,
+          13.002
+        ],
+        [
+          "N/A",
+          "hcom_allReduce_AicpuKernel",
+          157.409,
+          11.335
+        ]
+      ]
+    }
+  }
+}
