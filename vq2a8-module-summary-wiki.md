@@ -2,7 +2,7 @@
 
 本文按启动与权重加载、路由、专家计算、运行时及公共路径五个模块，概括 VQ2A8 的框架接入逻辑。以下调用语句以 `12d5a093f` 为准；专题中保留的历史快照与当前量化诊断开关边界需结合阅读。
 
-返回：[VQ2A8 分支结构与关键类](vq2a8-wiki.md)。
+返回：[VQ2A8 Wiki 首页](vq2a8-wiki.md)。本页集中维护模块调用图和关键类说明；文件目录与历史修改统计见首页，量化编码和专家常驻设计见[关键技术方案](wiki/vq2a8-key-technical-solutions-wiki.md)。
 
 图中文件路径以 `vllm_ascend/` 为根；标注“上游”的文件属于 vLLM。箭头表示阶段衔接，缩进表示该阶段内部的调用或条件分支。五张图中的关键语句对照源码 `12d5a093f`；`...` 仅省略参数或无关代码，并非可直接运行的完整程序。量化诊断默认关闭，图中标明按开关执行的路径。
 
@@ -263,11 +263,11 @@ KV 初始化与 fresh-prefill 预热                             [worker/worker.
 
 详见：[配套公共路径修改](wiki/vq2a8-common-paths-wiki.md)。
 
-# 关键类汇总
+## 关键类汇总
 
 以下按源码 `12d5a093f` 说明三个 VQ 新增类及 MRV2 适配类。树中的类型是源码注解或根据赋值、调用约定整理的语义类型；未注解的方法不代表已在代码中增加这些类型声明。Tensor 的 R/T 表示当前输入行数，H/D 表示输入/输出特征宽度，E 表示本地专家数；Any 表示混合值类型。量化诊断由 `enable_quantization_checks` 控制，默认关闭。
 
-## 1. AscendVQ2A8Config（VQ 新增）
+### 1. AscendVQ2A8Config（VQ 新增）
 
 [`AscendVQ2A8Config`](../vllm-ascend-vq2a8/vllm_ascend/quantization/configs/vq2a8_config.py) 继承 `QuantizationConfig`，通过量化名称 `vq2a8` 接入上游注册机制，是模型级的配置与方案选择入口。它读取并校验 source-v3 checkpoint，建立各层专家及普通权重的元数据清单；构建模型层时，为路由专家创建 GS32 scheme，为普通 Linear 选择已有 FP8 或非量化实现，并传递图执行和量化检查等选项。
 
@@ -323,7 +323,7 @@ AscendVQ2A8Config : QuantizationConfig
               AscendUnquantizedLinearMethod，或不适用层的 None。
 ```
 
-## 2. AscendGS32FusedMoEScheme（VQ 新增）
+### 2. AscendGS32FusedMoEScheme（VQ 新增）
 
 [`AscendGS32FusedMoEScheme`](../vllm-ascend-vq2a8/vllm_ascend/quantization/methods/w2a8/vq2a8_gs32.py) 继承 `AscendMoEScheme`，以 `("VQ2A8_GS32", "moe")` 注册，是每个路由专家层的具体量化方案。它根据配置类提供的层规格确定本 rank 的完整专家，分配并加载 VQ2/MXFP4 字段，加载后构建常驻完整 FFN bank；前向时将已选出的 Top-K、专家执行对象及相关信息交给公共 MoE 通信流程，连接权重准备与运行时计算。
 
@@ -392,7 +392,7 @@ AscendGS32FusedMoEScheme : AscendMoEScheme
         源码 apply() 的 Tensor 返回注解与这里的实际封装类型不同。
 ```
 
-## 3. GS32ExpertWeights（VQ 新增）
+### 3. GS32ExpertWeights（VQ 新增）
 
 [`GS32ExpertWeights`](../vllm-ascend-vq2a8/vllm_ascend/ops/fused_moe/vq2a8_gs32.py) 是加载后挂在专家层上的运行时执行对象。它引用已打包的 FFN bank，接收公共 Dispatch 输出，组织专家计数、有效行和激活准备，调用完整 FFN 算子，再处理输出 padding 及按配置启用的量化诊断；同时持有图捕获使用的资源，保证权重、输入及中间张量的生命周期满足回放要求。
 
@@ -450,7 +450,7 @@ GS32ExpertWeights
         输出：None；关闭诊断或交由 runner 检查时不在此处读取设备状态。
 ```
 
-## 4. NPUModelRunner（既有类适配 VQ，MRV2）
+### 4. NPUModelRunner（既有类适配 VQ，MRV2）
 
 [`NPUModelRunner`](../vllm-ascend-vq2a8/vllm_ascend/worker/v2/model_runner.py) 继承上游 `GPUModelRunner`，负责 MRV2 的模型执行生命周期。VQ 接入在其既有流程中补充模型加载后的量化状态绑定、fresh-prefill 预热、条件化图内存探测以及前向到采样之间的检查状态传递；启用量化检查且满足异步输出条件时，将每步状态转交输出所有者，在结果交付前完成检查。
 
@@ -504,46 +504,6 @@ NPUModelRunner : GPUModelRunner（此处列 MRV2 的 VQ 相关部分）
         输出：None；已记录失败时抛出 RuntimeError。
 ```
 
-# 关键技术方案
+## 技术方案入口
 
-VQ 量化示意图和完整专家常驻方案的集中说明见 [关键技术方案专题](wiki/vq2a8-key-technical-solutions-wiki.md)。
-
-## 1. VQ2/MXFP4 混合权重与 MXFP8 激活量化
-
-VQ2 将路由专家权重按 32×32 分块，每块使用包含 16 个二维向量的独立码本，每个向量用两个 FP8 E4M3FN 数值表示。离线工具用码本近似同一输入列上相邻两个输出行的权重分量，并保存 4-bit 码字编号及逐行 scale。一个编号表示两个权重分量，索引平均占 2 bit/权重；码本和 scale 另有存储开销。码本求解与校准由量化工具侧完成，推理仓库负责消费交付结果。
-
-下图以一个压缩字节为例说明核心编码关系，数值仅作示意；四个结果位于同一输入列 j、连续四个输出行，实际计算中由算子查表消费。
-
-```text
-每个 32×32 权重块共享一份码本：16 个条目，每条含两个 FP8 数值
-
-packed_indices 中的一个字节：0xA3
-    |
-    +-- 低 4 bit = 3  --> codebooks[3]  = [ 1.0, -0.5 ]
-    |                        |
-    |                        +--  1.0 × scale[n]     --> W_hat[n,   j]
-    |                        +-- -0.5 × scale[n+1]   --> W_hat[n+1, j]
-    |
-    +-- 高 4 bit = 10 --> codebooks[10] = [ 2.0, -1.5 ]
-                             |
-                             +--  2.0 × scale[n+2]   --> W_hat[n+2, j]
-                             +-- -1.5 × scale[n+3]   --> W_hat[n+3, j]
-
-8 bit 索引 --> 两次查表 --> 四个权重分量 --> 逐行缩放后的近似权重 W_hat
-```
-
-交付字段为 `packed_indices`、`codebooks` 和 `out_dim_scale`，其中行 scale 从 `out_dim_scale` 解码。部分专家投影可离线选择 MXFP4，以 E2M1 权重配合 K32 E8M0 scale；当前支持 GateUp/Down 的 VQ2/VQ2、VQ2/MXFP4 和 MXFP4/MXFP4 组合。激活采用 K32 分组的 MXFP8（E4M3 数据与 E8M0 scale），输入和 SwiGLU 中间结果动态量化，层间保持 BF16。算子直接消费压缩表示，无需将全部专家展开为常驻 BF16 权重。
-
-格式依据：[VQ2/MXFP4 权重导出规范](../vllm-ascend-vq2a8/docs/vq2a8/vq2_mixed_gs32_export_spec_20261112.md)。
-
-## 2. 基于量化配置与 Scheme 的分层扩展
-
-采用模型级配置与层级量化方案分离的方式接入 VQ：`AscendVQ2A8Config` 管理格式、权重库存和运行约束，`AscendGS32FusedMoEScheme` 实现专家参数准备和计算接入，再由公共量化适配器对接标准模型层接口。服务、调度、模型主体和公共 MoE 流程继续复用框架能力，VQ 特有逻辑按量化类型分发，减少对公共流程的侵入，也便于独立维护权重格式与计算实现。
-
-## 3. 完整 FFN 融合与公共通信衔接
-
-将 GateUp、SwiGLU、中间激活量化和 Down 合并为一次完整 FFN 算子调用，在算子内部完成压缩权重消费及中间计算，减少多个独立算子的启动和中间数据读写。框架侧仍使用公共 Dispatch/Combine 组织专家输入与输出，通过统一的专家计数、激活和 scale 接口连接 AllGather、MC2 与融合计算，保留通信路径选择的灵活性。
-
-## 4. 完整专家常驻与图执行资源管理
-
-采用完整专家 EP 放置和加载时一次性布局转换，按本地逻辑专家顺序构建常驻 bank，并在转换后释放临时源参数，减少重复权重驻留和前向重排。Decode 图执行使用稳定的权重、元数据及缓冲区生命周期，Prefill 沿用 eager 路径；同时结合图桶容量、KV 预算、预热状态恢复和按配置启用的有效性检查，协调多卡通信、图回放与推理状态管理。
+量化编码、混精计算和完整专家常驻设计统一见[关键技术方案专题](wiki/vq2a8-key-technical-solutions-wiki.md)；完整 FFN 调用关系见本页“专家计算接入”，图资源与预热细节见[运行时接入](wiki/vq2a8-runtime-wiki.md)。
