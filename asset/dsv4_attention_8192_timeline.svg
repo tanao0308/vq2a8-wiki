@@ -1,0 +1,316 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1300" viewBox="0 0 1800 1300" role="img" aria-labelledby="title desc">
+<title id="title">8192-token C4 attention：实际双流并行</title>
+<desc id="desc">53条附件记录，设备4，主stream61、DSA辅助stream51、AI_CPU stream27。完整窗口和三处局部放大按微秒比例绘制。</desc>
+<style>text{font-family:"Microsoft YaHei","Segoe UI",sans-serif;fill:#0f172a}.title{font-size:28px;font-weight:700}.sub{font-size:16px;fill:#475569}.panel{font-size:19px;font-weight:700}.axis{font-size:13px;fill:#64748b}.lane{font-size:15px;font-weight:600}.bar{font-size:13px;fill:white;font-weight:600}.note{font-size:16px;fill:#334155}</style>
+<rect width="1800" height="1300" fill="#f8fafc"/>
+<text x="30" y="43" class="title" >8192-token C4 attention：实际并行发生在哪里？</text>
+<text x="30" y="74" class="sub" >device 4 · 53 条有效记录 · 相对 HcPre 起点，单位 μs · 不混入 MoE/FFN 样本</text>
+<rect x="30" y="97" width="16" height="16" rx="3" fill="#7c3aed"/>
+<text x="54" y="110" class="sub" >HC</text>
+<rect x="160" y="97" width="16" height="16" rx="3" fill="#2563eb"/>
+<text x="184" y="110" class="sub" >主流矩阵乘 / 检索 / attention</text>
+<rect x="500" y="97" width="16" height="16" rx="3" fill="#0d9488"/>
+<text x="524" y="110" class="sub" >主流向量 / 搬运</text>
+<rect x="770" y="97" width="16" height="16" rx="3" fill="#f59e0b"/>
+<text x="794" y="110" class="sub" >DSA 辅流</text>
+<rect x="1000" y="97" width="16" height="16" rx="3" fill="#dc2626"/>
+<text x="1024" y="110" class="sub" >通信区间</text>
+<rect x="1220" y="97" width="16" height="16" rx="3" fill="#94a3b8"/>
+<text x="1244" y="110" class="sub" >框架 / 启动</text>
+<text x="30" y="150" class="panel" >A｜完整窗口：HcPre → HcPost = 12923.425 μs；含末尾 Copy = 13350.412 μs</text>
+<text x="30" y="205" class="lane" >stream 61 · 主计算</text>
+<rect x="205" y="180" width="1553" height="38" rx="3" fill="white" stroke="#e2e8f0"/>
+<text x="30" y="265" class="lane" >stream 51 · DSA 辅流</text>
+<rect x="205" y="240" width="1553" height="38" rx="3" fill="white" stroke="#e2e8f0"/>
+<text x="30" y="325" class="lane" >stream 27 · AI_CPU</text>
+<rect x="205" y="300" width="1553" height="38" rx="3" fill="white" stroke="#e2e8f0"/>
+<text x="30" y="385" class="lane" >通信 · stream 未提供</text>
+<rect x="205" y="360" width="1553" height="38" rx="3" fill="white" stroke="#e2e8f0"/>
+<g><title>246687 HcPre: 0.000–973.386 μs; 973.386 μs</title><rect x="205.000" y="183" width="112.811" height="32" rx="3.00" fill="#7c3aed"/>
+<text x="261.4055394776119" y="204" class="bar" text-anchor="middle">HcPre</text>
+</g>
+<g><title>246688 输入 RmsNorm: 973.408–1041.357 μs; 67.949 μs</title><rect x="317.814" y="183" width="7.875" height="32" rx="2.62" fill="#0d9488"/>
+</g>
+<g><title>246689 ZerosLike: 1041.379–1206.907 μs; 165.528 μs</title><rect x="325.691" y="183" width="19.184" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246690 hidden DynamicMxQuant: 1206.929–1349.307 μs; 142.378 μs</title><rect x="344.878" y="183" width="16.501" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246691 wq_a QuantBatchMatmulV3: 1349.329–1447.096 μs; 97.767 μs</title><rect x="361.381" y="183" width="11.331" height="32" rx="3.00" fill="#2563eb"/>
+</g>
+<g><title>246696 q_norm RmsNorm: 1447.167–1465.909 μs; 18.742 μs</title><rect x="372.720" y="183" width="2.172" height="32" rx="0.72" fill="#0d9488"/>
+</g>
+<g><title>246694 wkv QuantBatchMatmulV3: 1447.798–1510.588 μs; 62.79 μs</title><rect x="372.793" y="243" width="7.277" height="32" rx="2.43" fill="#f59e0b"/>
+</g>
+<g><title>246697 Q latent DynamicMxQuant: 1465.931–1476.808 μs; 10.877 μs</title><rect x="374.895" y="183" width="1.261" height="32" rx="0.42" fill="#0d9488"/>
+</g>
+<g><title>246701 KV RmsNorm: 1510.707–1521.543 μs; 10.836 μs</title><rect x="380.084" y="243" width="1.256" height="32" rx="0.42" fill="#f59e0b"/>
+</g>
+<g><title>246704 wq_b QuantBatchMatmulV3: 1511.378–1903.317 μs; 391.939 μs</title><rect x="380.162" y="183" width="45.424" height="32" rx="3.00" fill="#2563eb"/>
+<text x="402.87393041044777" y="204" class="bar" text-anchor="middle">wq_b</text>
+</g>
+<g><title>246702 KV 部分 RoPE: 1521.565–1534.406 μs; 12.841 μs</title><rect x="381.343" y="243" width="1.488" height="32" rx="0.50" fill="#f59e0b"/>
+</g>
+<g><title>246703 SWA KvCompressEpilog: 1534.428–1559.108 μs; 24.68 μs</title><rect x="382.833" y="243" width="2.860" height="32" rx="0.95" fill="#f59e0b"/>
+</g>
+<g><title>246711 Q head RmsNorm: 1903.436–2358.609 μs; 455.173 μs</title><rect x="425.600" y="183" width="52.753" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246709 主 Compressor: 1904.023–2836.683 μs; 932.66 μs</title><rect x="425.668" y="243" width="108.091" height="32" rx="3.00" fill="#f59e0b"/>
+</g>
+<g><title>246712 Q 部分 RoPE: 2358.631–2944.367 μs; 585.736 μs</title><rect x="478.355" y="183" width="67.884" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>249605 HcclLaunchAicpuKernel: 2429.338–2489.776 μs; 60.438 μs</title><rect x="486.549" y="303" width="7.004" height="32" rx="2.33" fill="#94a3b8"/>
+</g>
+<g><title>246713 sk_scope_begin: 2944.389–2945.221 μs; 0.832 μs</title><rect x="546.242" y="183" width="0.096" height="32" rx="0.03" fill="#94a3b8"/>
+</g>
+<g><title>246714 sk_placeholder: 2945.243–2945.821 μs; 0.578 μs</title><rect x="546.340" y="183" width="0.067" height="32" rx="0.02" fill="#94a3b8"/>
+</g>
+<g><title>246715 sk_placeholder: 2945.843–2946.409 μs; 0.566 μs</title><rect x="546.410" y="183" width="0.066" height="32" rx="0.02" fill="#94a3b8"/>
+</g>
+<g><title>246716 Indexer latent DynamicMxQuant: 2946.431–2970.312 μs; 23.881 μs</title><rect x="546.478" y="183" width="2.768" height="32" rx="0.92" fill="#0d9488"/>
+</g>
+<g><title>246717 Indexer Compressor: 2970.334–3134.093 μs; 163.759 μs</title><rect x="549.248" y="183" width="18.979" height="32" rx="3.00" fill="#2563eb"/>
+</g>
+<g><title>246718 K Hadamard MatMulV3: 3134.115–3137.980 μs; 3.865 μs</title><rect x="568.230" y="183" width="0.448" height="32" rx="0.15" fill="#2563eb"/>
+</g>
+<g><title>246719 K Hadamard Muls: 3138.002–3141.542 μs; 3.54 μs</title><rect x="568.680" y="183" width="0.410" height="32" rx="0.14" fill="#0d9488"/>
+</g>
+<g><title>246723 Indexer Q QuantBatchMatmulV3: 3141.613–3332.595 μs; 190.982 μs</title><rect x="569.099" y="183" width="22.134" height="32" rx="3.00" fill="#2563eb"/>
+</g>
+<g><title>246722 IndexerCompressEpilogV2: 3142.410–3153.758 μs; 11.348 μs</title><rect x="569.191" y="243" width="1.315" height="32" rx="0.44" fill="#f59e0b"/>
+</g>
+<g><title>246726 Indexer Q 部分 RoPE: 3332.665–3526.759 μs; 194.094 μs</title><rect x="591.241" y="183" width="22.495" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246730 Q Hadamard MatMulV3: 3526.878–3688.919 μs; 162.041 μs</title><rect x="613.749" y="183" width="18.780" height="32" rx="3.00" fill="#2563eb"/>
+</g>
+<g><title>246733 Q Hadamard Muls: 3688.989–3944.193 μs; 255.204 μs</title><rect x="632.537" y="183" width="29.577" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246739 Indexer Q DynamicQuantV2: 3944.312–4193.359 μs; 249.047 μs</title><rect x="662.128" y="183" width="28.863" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246737 head 权重 MatMulV3: 3944.930–4160.749 μs; 215.819 μs</title><rect x="662.200" y="243" width="25.012" height="32" rx="3.00" fill="#f59e0b"/>
+</g>
+<g><title>246740 压缩 KV KvCompressEpilog: 4193.381–4204.053 μs; 10.672 μs</title><rect x="690.994" y="183" width="1.237" height="32" rx="0.41" fill="#0d9488"/>
+</g>
+<g><title>246742 head 权重 Muls: 4204.123–4208.321 μs; 4.198 μs</title><rect x="692.239" y="183" width="0.487" height="32" rx="0.16" fill="#0d9488"/>
+</g>
+<g><title>246743 head 权重 Cast: 4208.343–4212.017 μs; 3.674 μs</title><rect x="692.728" y="183" width="0.426" height="32" rx="0.14" fill="#0d9488"/>
+</g>
+<g><title>246744 QuantLightningIndexerV2: 4212.039–5010.156 μs; 798.117 μs</title><rect x="693.156" y="183" width="92.498" height="32" rx="3.00" fill="#2563eb"/>
+</g>
+<g><title>246745 sk_placeholder: 5010.178–5010.971 μs; 0.793 μs</title><rect x="785.657" y="183" width="0.092" height="32" rx="0.03" fill="#94a3b8"/>
+</g>
+<g><title>246746 sk_placeholder: 5010.993–5011.411 μs; 0.418 μs</title><rect x="785.752" y="183" width="0.048" height="32" rx="0.02" fill="#94a3b8"/>
+</g>
+<g><title>246747 sk_scope_end: 5011.433–5012.063 μs; 0.63 μs</title><rect x="785.803" y="183" width="0.073" height="32" rx="0.02" fill="#94a3b8"/>
+</g>
+<g><title>246748 FloorDiv: 5012.085–5014.622 μs; 2.537 μs</title><rect x="785.878" y="183" width="0.294" height="32" rx="0.10" fill="#0d9488"/>
+</g>
+<g><title>246749 FloorMod: 5014.644–5017.647 μs; 3.003 μs</title><rect x="786.175" y="183" width="0.348" height="32" rx="0.12" fill="#0d9488"/>
+</g>
+<g><title>246750 MixedQuantSparseFlashMla: 5017.669–8960.573 μs; 3942.904 μs</title><rect x="786.525" y="183" width="456.965" height="32" rx="3.00" fill="#2563eb"/>
+<text x="1015.0078293283582" y="204" class="bar" text-anchor="middle">Sparse Attention 3942.904 μs</text>
+</g>
+<g><title>246751 attention 输出 TensorMove: 8960.595–9394.019 μs; 433.424 μs</title><rect x="1243.493" y="183" width="50.232" height="32" rx="3.00" fill="#0d9488"/>
+<text x="1268.6087888805969" y="204" class="bar" text-anchor="middle">Copy</text>
+</g>
+<g><title>246752 Neg: 9394.041–9399.670 μs; 5.629 μs</title><rect x="1293.727" y="183" width="0.652" height="32" rx="0.22" fill="#0d9488"/>
+</g>
+<g><title>246753 输出逆 RoPE: 9399.692–9506.473 μs; 106.781 μs</title><rect x="1294.382" y="183" width="12.375" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246754 wo_a 输入 DynamicMxQuant: 9506.495–9835.274 μs; 328.779 μs</title><rect x="1306.760" y="183" width="38.104" height="32" rx="3.00" fill="#0d9488"/>
+<text x="1325.8122110820896" y="204" class="bar" text-anchor="middle">Quant</text>
+</g>
+<g><title>246755 wo_a TransposeQuantBatchMatMul: 9835.296–10250.557 μs; 415.261 μs</title><rect x="1344.867" y="183" width="48.127" height="32" rx="3.00" fill="#2563eb"/>
+<text x="1368.9302130223882" y="204" class="bar" text-anchor="middle">wo_a</text>
+</g>
+<g><title>246756 wo_b 输入 DynamicMxQuant: 10250.579–10315.469 μs; 64.89 μs</title><rect x="1392.996" y="183" width="7.520" height="32" rx="2.51" fill="#0d9488"/>
+</g>
+<g><title>246757 wo_b QuantBatchMatmulV3: 10315.491–10688.310 μs; 372.819 μs</title><rect x="1400.519" y="183" width="43.208" height="32" rx="3.00" fill="#2563eb"/>
+<text x="1422.1232445149253" y="204" class="bar" text-anchor="middle">wo_b</text>
+</g>
+<g><title>246758 归约前 TensorMove: 10688.332–10767.637 μs; 79.305 μs</title><rect x="1443.730" y="183" width="9.191" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>249658 HcclLaunchAicpuKernel: 10747.926–10826.399 μs; 78.473 μs</title><rect x="1450.636" y="303" width="9.095" height="32" rx="3.00" fill="#94a3b8"/>
+</g>
+<g><title>N/A hcom_allReduce_AicpuKernel: 10768.292–12368.251 μs; 1599.959 μs</title><rect x="1452.997" y="363" width="185.428" height="32" rx="3.00" fill="#dc2626"/>
+<text x="1545.7108686194028" y="384" class="bar" text-anchor="middle">AllReduce 1599.959 μs</text>
+</g>
+<g><title>246767 归约后 TensorMove: 12369.148–12437.127 μs; 67.979 μs</title><rect x="1638.529" y="183" width="7.878" height="32" rx="2.63" fill="#0d9488"/>
+</g>
+<g><title>246768 HcPost: 12437.149–12923.425 μs; 486.276 μs</title><rect x="1646.410" y="183" width="56.357" height="32" rx="3.00" fill="#7c3aed"/>
+<text x="1674.5884858955224" y="204" class="bar" text-anchor="middle">HcPost</text>
+</g>
+<g><title>246769 Post 后 TensorMove: 12923.447–13350.412 μs; 426.965 μs</title><rect x="1702.770" y="183" width="49.483" height="32" rx="3.00" fill="#0d9488"/>
+<text x="1727.511306977612" y="204" class="bar" text-anchor="middle">Copy</text>
+</g>
+<line x1="205" y1="414" x2="1758" y2="414" stroke="#cbd5e1"/>
+<line x1="205" y1="409" x2="205" y2="416" stroke="#cbd5e1"/>
+<text x="205" y="435" class="axis" text-anchor="middle">0</text>
+<line x1="436.7910447761194" y1="409" x2="436.7910447761194" y2="416" stroke="#cbd5e1"/>
+<text x="436.7910447761194" y="435" class="axis" text-anchor="middle">2000</text>
+<line x1="668.5820895522388" y1="409" x2="668.5820895522388" y2="416" stroke="#cbd5e1"/>
+<text x="668.5820895522388" y="435" class="axis" text-anchor="middle">4000</text>
+<line x1="900.3731343283582" y1="409" x2="900.3731343283582" y2="416" stroke="#cbd5e1"/>
+<text x="900.3731343283582" y="435" class="axis" text-anchor="middle">6000</text>
+<line x1="1132.1641791044776" y1="409" x2="1132.1641791044776" y2="416" stroke="#cbd5e1"/>
+<text x="1132.1641791044776" y="435" class="axis" text-anchor="middle">8000</text>
+<line x1="1363.955223880597" y1="409" x2="1363.955223880597" y2="416" stroke="#cbd5e1"/>
+<text x="1363.955223880597" y="435" class="axis" text-anchor="middle">10000</text>
+<line x1="1595.7462686567164" y1="409" x2="1595.7462686567164" y2="416" stroke="#cbd5e1"/>
+<text x="1595.7462686567164" y="435" class="axis" text-anchor="middle">12000</text>
+<text x="1791" y="435" class="axis" text-anchor="end">μs</text>
+<text x="30" y="487" class="panel" >B｜Q / SWA KV：q_norm、量化覆盖 wkv；wq_b 覆盖 KV Norm / RoPE / 写缓存</text>
+<text x="30" y="542" class="lane" >stream 61</text>
+<rect x="205" y="517" width="1553" height="38" rx="3" fill="white" stroke="#e2e8f0"/>
+<text x="30" y="602" class="lane" >stream 51</text>
+<rect x="205" y="577" width="1553" height="38" rx="3" fill="white" stroke="#e2e8f0"/>
+<g><title>246691 wq_a QuantBatchMatmulV3: 1349.329–1447.096 μs; 97.767 μs</title><rect x="205.000" y="520" width="132.982" height="32" rx="3.00" fill="#2563eb"/>
+<text x="271.4909890909091" y="541" class="bar" text-anchor="middle">wq_a</text>
+</g>
+<g><title>246696 q_norm RmsNorm: 1447.167–1465.909 μs; 18.742 μs</title><rect x="338.182" y="520" width="52.921" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246694 wkv QuantBatchMatmulV3: 1447.798–1510.588 μs; 62.79 μs</title><rect x="339.964" y="580" width="177.296" height="32" rx="3.00" fill="#f59e0b"/>
+<text x="428.6122345454545" y="601" class="bar" text-anchor="middle">wkv</text>
+</g>
+<g><title>246697 Q latent DynamicMxQuant: 1465.931–1476.808 μs; 10.877 μs</title><rect x="391.165" y="520" width="30.713" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246701 KV RmsNorm: 1510.707–1521.543 μs; 10.836 μs</title><rect x="517.596" y="580" width="30.597" height="32" rx="3.00" fill="#f59e0b"/>
+</g>
+<g><title>246704 wq_b QuantBatchMatmulV3: 1511.378–1903.317 μs; 391.939 μs</title><rect x="519.491" y="520" width="1106.693" height="32" rx="3.00" fill="#2563eb"/>
+<text x="1072.8375772727272" y="541" class="bar" text-anchor="middle">wq_b</text>
+</g>
+<g><title>246702 KV 部分 RoPE: 1521.565–1534.406 μs; 12.841 μs</title><rect x="548.255" y="580" width="36.258" height="32" rx="3.00" fill="#f59e0b"/>
+</g>
+<g><title>246703 SWA KvCompressEpilog: 1534.428–1559.108 μs; 24.68 μs</title><rect x="584.576" y="580" width="69.687" height="32" rx="3.00" fill="#f59e0b"/>
+<text x="619.4194618181818" y="601" class="bar" text-anchor="middle">SWA Store</text>
+</g>
+<g><title>246711 Q head RmsNorm: 1903.436–2358.609 μs; 455.173 μs</title><rect x="1626.520" y="520" width="131.480" height="32" rx="3.00" fill="#0d9488"/>
+<text x="1692.2600981818182" y="541" class="bar" text-anchor="middle">711 Q head Norm</text>
+</g>
+<g><title>246709 主 Compressor: 1904.023–2836.683 μs; 932.66 μs</title><rect x="1628.178" y="580" width="129.822" height="32" rx="3.00" fill="#f59e0b"/>
+</g>
+<line x1="205" y1="631" x2="1758" y2="631" stroke="#cbd5e1"/>
+<line x1="205" y1="626" x2="205" y2="633" stroke="#cbd5e1"/>
+<text x="205" y="652" class="axis" text-anchor="middle">1400</text>
+<line x1="487.3636363636364" y1="626" x2="487.3636363636364" y2="633" stroke="#cbd5e1"/>
+<text x="487.3636363636364" y="652" class="axis" text-anchor="middle">1500</text>
+<line x1="769.7272727272727" y1="626" x2="769.7272727272727" y2="633" stroke="#cbd5e1"/>
+<text x="769.7272727272727" y="652" class="axis" text-anchor="middle">1600</text>
+<line x1="1052.090909090909" y1="626" x2="1052.090909090909" y2="633" stroke="#cbd5e1"/>
+<text x="1052.090909090909" y="652" class="axis" text-anchor="middle">1700</text>
+<line x1="1334.4545454545455" y1="626" x2="1334.4545454545455" y2="633" stroke="#cbd5e1"/>
+<text x="1334.4545454545455" y="652" class="axis" text-anchor="middle">1800</text>
+<line x1="1616.8181818181818" y1="626" x2="1616.8181818181818" y2="633" stroke="#cbd5e1"/>
+<text x="1616.8181818181818" y="652" class="axis" text-anchor="middle">1900</text>
+<text x="1791" y="652" class="axis" text-anchor="end">μs</text>
+<text x="30" y="704" class="panel" >C｜主 Compressor 被 Q Norm / RoPE 覆盖；Indexer Compressor 随后才开始，二者未重叠</text>
+<text x="30" y="759" class="lane" >stream 61</text>
+<rect x="205" y="734" width="1553" height="38" rx="3" fill="white" stroke="#e2e8f0"/>
+<text x="30" y="819" class="lane" >stream 51</text>
+<rect x="205" y="794" width="1553" height="38" rx="3" fill="white" stroke="#e2e8f0"/>
+<text x="30" y="879" class="lane" >stream 27</text>
+<rect x="205" y="854" width="1553" height="38" rx="3" fill="white" stroke="#e2e8f0"/>
+<g><title>246704 wq_b QuantBatchMatmulV3: 1511.378–1903.317 μs; 391.939 μs</title><rect x="205.000" y="737" width="61.334" height="32" rx="3.00" fill="#2563eb"/>
+<text x="235.66714851851853" y="758" class="bar" text-anchor="middle">wq_b</text>
+</g>
+<g><title>246711 Q head RmsNorm: 1903.436–2358.609 μs; 455.173 μs</title><rect x="266.471" y="737" width="523.618" height="32" rx="3.00" fill="#0d9488"/>
+<text x="528.2799574074073" y="758" class="bar" text-anchor="middle">711 Q head Norm</text>
+</g>
+<g><title>246709 主 Compressor: 1904.023–2836.683 μs; 932.66 μs</title><rect x="267.146" y="797" width="1072.904" height="32" rx="3.00" fill="#f59e0b"/>
+<text x="803.5986733333333" y="818" class="bar" text-anchor="middle">709 Main Compressor</text>
+</g>
+<g><title>246712 Q 部分 RoPE: 2358.631–2944.367 μs; 585.736 μs</title><rect x="790.114" y="737" width="673.813" height="32" rx="3.00" fill="#0d9488"/>
+<text x="1127.0207014814814" y="758" class="bar" text-anchor="middle">712 Q RoPE</text>
+</g>
+<g><title>249605 HcclLaunchAicpuKernel: 2429.338–2489.776 μs; 60.438 μs</title><rect x="871.453" y="857" width="69.526" height="32" rx="3.00" fill="#94a3b8"/>
+</g>
+<g><title>246713 sk_scope_begin: 2944.389–2945.221 μs; 0.832 μs</title><rect x="1463.953" y="737" width="0.957" height="32" rx="0.32" fill="#94a3b8"/>
+</g>
+<g><title>246714 sk_placeholder: 2945.243–2945.821 μs; 0.578 μs</title><rect x="1464.935" y="737" width="0.665" height="32" rx="0.22" fill="#94a3b8"/>
+</g>
+<g><title>246715 sk_placeholder: 2945.843–2946.409 μs; 0.566 μs</title><rect x="1465.625" y="737" width="0.651" height="32" rx="0.22" fill="#94a3b8"/>
+</g>
+<g><title>246716 Indexer latent DynamicMxQuant: 2946.431–2970.312 μs; 23.881 μs</title><rect x="1466.302" y="737" width="27.472" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246717 Indexer Compressor: 2970.334–3134.093 μs; 163.759 μs</title><rect x="1493.799" y="737" width="188.384" height="32" rx="3.00" fill="#2563eb"/>
+<text x="1587.9907892592591" y="758" class="bar" text-anchor="middle">717 Index Compressor</text>
+</g>
+<g><title>246718 K Hadamard MatMulV3: 3134.115–3137.980 μs; 3.865 μs</title><rect x="1682.208" y="737" width="4.446" height="32" rx="1.48" fill="#2563eb"/>
+</g>
+<g><title>246719 K Hadamard Muls: 3138.002–3141.542 μs; 3.54 μs</title><rect x="1686.679" y="737" width="4.072" height="32" rx="1.36" fill="#0d9488"/>
+</g>
+<g><title>246723 Indexer Q QuantBatchMatmulV3: 3141.613–3332.595 μs; 190.982 μs</title><rect x="1690.833" y="737" width="67.167" height="32" rx="3.00" fill="#2563eb"/>
+</g>
+<g><title>246722 IndexerCompressEpilogV2: 3142.410–3153.758 μs; 11.348 μs</title><rect x="1691.750" y="797" width="13.054" height="32" rx="3.00" fill="#f59e0b"/>
+</g>
+<line x1="205" y1="908" x2="1758" y2="908" stroke="#cbd5e1"/>
+<line x1="205" y1="903" x2="205" y2="910" stroke="#cbd5e1"/>
+<text x="205" y="929" class="axis" text-anchor="middle">1850</text>
+<line x1="492.59259259259255" y1="903" x2="492.59259259259255" y2="910" stroke="#cbd5e1"/>
+<text x="492.59259259259255" y="929" class="axis" text-anchor="middle">2100</text>
+<line x1="780.1851851851851" y1="903" x2="780.1851851851851" y2="910" stroke="#cbd5e1"/>
+<text x="780.1851851851851" y="929" class="axis" text-anchor="middle">2350</text>
+<line x1="1067.7777777777778" y1="903" x2="1067.7777777777778" y2="910" stroke="#cbd5e1"/>
+<text x="1067.7777777777778" y="929" class="axis" text-anchor="middle">2600</text>
+<line x1="1355.3703703703702" y1="903" x2="1355.3703703703702" y2="910" stroke="#cbd5e1"/>
+<text x="1355.3703703703702" y="929" class="axis" text-anchor="middle">2850</text>
+<line x1="1642.962962962963" y1="903" x2="1642.962962962963" y2="910" stroke="#cbd5e1"/>
+<text x="1642.962962962963" y="929" class="axis" text-anchor="middle">3100</text>
+<text x="1791" y="929" class="axis" text-anchor="end">μs</text>
+<text x="30" y="981" class="panel" >D｜Indexer Q 投影覆盖 K 写缓存；head 权重投影被 Q 量化覆盖，未覆盖后续主 KV 写入</text>
+<text x="30" y="1036" class="lane" >stream 61</text>
+<rect x="205" y="1011" width="1553" height="38" rx="3" fill="white" stroke="#e2e8f0"/>
+<text x="30" y="1096" class="lane" >stream 51</text>
+<rect x="205" y="1071" width="1553" height="38" rx="3" fill="white" stroke="#e2e8f0"/>
+<g><title>246717 Indexer Compressor: 2970.334–3134.093 μs; 163.759 μs</title><rect x="205.000" y="1014" width="46.040" height="32" rx="3.00" fill="#2563eb"/>
+</g>
+<g><title>246718 K Hadamard MatMulV3: 3134.115–3137.980 μs; 3.865 μs</title><rect x="251.070" y="1014" width="5.219" height="32" rx="1.74" fill="#2563eb"/>
+</g>
+<g><title>246719 K Hadamard Muls: 3138.002–3141.542 μs; 3.54 μs</title><rect x="256.319" y="1014" width="4.781" height="32" rx="1.59" fill="#0d9488"/>
+</g>
+<g><title>246723 Indexer Q QuantBatchMatmulV3: 3141.613–3332.595 μs; 190.982 μs</title><rect x="261.196" y="1014" width="257.909" height="32" rx="3.00" fill="#2563eb"/>
+<text x="390.1500104347823" y="1035" class="bar" text-anchor="middle">723 Index Q Matmul</text>
+</g>
+<g><title>246722 IndexerCompressEpilogV2: 3142.410–3153.758 μs; 11.348 μs</title><rect x="262.272" y="1074" width="15.325" height="32" rx="3.00" fill="#f59e0b"/>
+</g>
+<g><title>246726 Indexer Q 部分 RoPE: 3332.665–3526.759 μs; 194.094 μs</title><rect x="519.199" y="1014" width="262.111" height="32" rx="3.00" fill="#0d9488"/>
+<text x="650.2545530434782" y="1035" class="bar" text-anchor="middle">726 Index Q RoPE</text>
+</g>
+<g><title>246730 Q Hadamard MatMulV3: 3526.878–3688.919 μs; 162.041 μs</title><rect x="781.471" y="1014" width="218.826" height="32" rx="3.00" fill="#2563eb"/>
+<text x="890.8838004347826" y="1035" class="bar" text-anchor="middle">730 Q Hadamard</text>
+</g>
+<g><title>246733 Q Hadamard Muls: 3688.989–3944.193 μs; 255.204 μs</title><rect x="1000.391" y="1014" width="344.636" height="32" rx="3.00" fill="#0d9488"/>
+<text x="1172.7094113043481" y="1035" class="bar" text-anchor="middle">733 Q Scale</text>
+</g>
+<g><title>246739 Indexer Q DynamicQuantV2: 3944.312–4193.359 μs; 249.047 μs</title><rect x="1345.188" y="1014" width="336.322" height="32" rx="3.00" fill="#0d9488"/>
+<text x="1513.3491578260873" y="1035" class="bar" text-anchor="middle">739 Index Q Quant</text>
+</g>
+<g><title>246737 head 权重 MatMulV3: 3944.930–4160.749 μs; 215.819 μs</title><rect x="1346.023" y="1074" width="291.449" height="32" rx="3.00" fill="#f59e0b"/>
+<text x="1491.747603043478" y="1095" class="bar" text-anchor="middle">737 Head Weights</text>
+</g>
+<g><title>246740 压缩 KV KvCompressEpilog: 4193.381–4204.053 μs; 10.672 μs</title><rect x="1681.540" y="1014" width="14.412" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246742 head 权重 Muls: 4204.123–4208.321 μs; 4.198 μs</title><rect x="1696.046" y="1014" width="5.669" height="32" rx="1.89" fill="#0d9488"/>
+</g>
+<g><title>246743 head 权重 Cast: 4208.343–4212.017 μs; 3.674 μs</title><rect x="1701.745" y="1014" width="4.961" height="32" rx="1.65" fill="#0d9488"/>
+</g>
+<g><title>246744 QuantLightningIndexerV2: 4212.039–5010.156 μs; 798.117 μs</title><rect x="1706.736" y="1014" width="51.264" height="32" rx="3.00" fill="#2563eb"/>
+</g>
+<line x1="205" y1="1125" x2="1758" y2="1125" stroke="#cbd5e1"/>
+<line x1="205" y1="1120" x2="205" y2="1127" stroke="#cbd5e1"/>
+<text x="205" y="1146" class="axis" text-anchor="middle">3100</text>
+<line x1="475.0869565217391" y1="1120" x2="475.0869565217391" y2="1127" stroke="#cbd5e1"/>
+<text x="475.0869565217391" y="1146" class="axis" text-anchor="middle">3300</text>
+<line x1="745.1739130434783" y1="1120" x2="745.1739130434783" y2="1127" stroke="#cbd5e1"/>
+<text x="745.1739130434783" y="1146" class="axis" text-anchor="middle">3500</text>
+<line x1="1015.2608695652174" y1="1120" x2="1015.2608695652174" y2="1127" stroke="#cbd5e1"/>
+<text x="1015.2608695652174" y="1146" class="axis" text-anchor="middle">3700</text>
+<line x1="1285.3478260869565" y1="1120" x2="1285.3478260869565" y2="1127" stroke="#cbd5e1"/>
+<text x="1285.3478260869565" y="1146" class="axis" text-anchor="middle">3900</text>
+<line x1="1555.4347826086955" y1="1120" x2="1555.4347826086955" y2="1127" stroke="#cbd5e1"/>
+<text x="1555.4347826086955" y="1146" class="axis" text-anchor="middle">4100</text>
+<text x="1791" y="1146" class="axis" text-anchor="end">μs</text>
+<text x="30" y="1180" class="note" >主 Compressor 与 Q Norm / RoPE 的交集：932.638 μs；两个 Compressor 之间相隔 133.651 μs。</text>
+<text x="30" y="1208" class="note" >head 权重投影 4160.749 μs 已结束，主压缩 KV 写入到 4193.381 μs 才开始，相差 32.632 μs。</text>
+<text x="30" y="1236" class="note" >核心 attention 占 HcPre→HcPost 的 30.51%，AllReduce 占 12.38%；这些区间没有所列 DSA 辅流计算覆盖。</text>
+<text x="30" y="1267" class="axis" >白色空档仅表示附件未列出该 lane 的 kernel；区间重叠不是净加速证据。完整 Task、shape 和数值见 Markdown / JSON。</text>
+</svg>

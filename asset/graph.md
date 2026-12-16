@@ -33,7 +33,7 @@
                                                         v
                                          +-----------------------------+
                                          | Ascend hardware             |
-                                         | Compute, weights, KV cache   |
+                                         | Compute, weights, KV cache  |
                                          +-----------------------------+
 ```
 

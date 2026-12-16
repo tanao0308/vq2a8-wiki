@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1040" viewBox="0 0 1680 1040" role="img" aria-labelledby="title desc">
+<title id="title">8192-token MoE/FFN：实测并行时间线</title>
+<desc id="desc">根据35条用户提供记录按相对微秒绘制。包含全窗口、Router阶段、Routed Down与共享专家阶段。C4 attention未提供起止时间，不在本图中。</desc>
+<style>text{font-family:"Microsoft YaHei","Segoe UI",sans-serif;fill:#0f172a}.title{font-size:27px;font-weight:700}.subtitle{font-size:16px;fill:#475569}.panel{font-size:19px;font-weight:700}.axis{font-size:13px;fill:#64748b}.lane{font-size:15px;font-weight:600}.bar{font-size:13px;fill:white;font-weight:600}.note{font-size:15px;fill:#475569}</style>
+<rect width="1680" height="1040" fill="#f8fafc"/>
+<text x="32" y="43" class="title" >8192-token MoE/FFN：哪些 kernel 实际并行？</text>
+<text x="32" y="73" class="subtitle" >device 4 · 以 HcPre 开始为 0 μs · 35 条去重记录 · 按实测起止时间绘制；非 C4 attention 时间线</text>
+<rect x="32" y="96" width="17" height="17" rx="3" fill="#7c3aed"/>
+<text x="58" y="110" class="subtitle" >HC</text>
+<rect x="262" y="96" width="17" height="17" rx="3" fill="#2563eb"/>
+<text x="288" y="110" class="subtitle" >主流矩阵乘</text>
+<rect x="492" y="96" width="17" height="17" rx="3" fill="#0d9488"/>
+<text x="518" y="110" class="subtitle" >主流向量/路由</text>
+<rect x="722" y="96" width="17" height="17" rx="3" fill="#f59e0b"/>
+<text x="748" y="110" class="subtitle" >共享专家</text>
+<rect x="952" y="96" width="17" height="17" rx="3" fill="#dc2626"/>
+<text x="978" y="110" class="subtitle" >通信区间</text>
+<rect x="1182" y="96" width="17" height="17" rx="3" fill="#94a3b8"/>
+<text x="1208" y="110" class="subtitle" >框架/其他</text>
+<text x="32" y="149" class="panel" >A｜完整窗口：HcPre → HcPost = 7721.490 μs；含末尾 Copy = 8150.031 μs</text>
+<text x="32" y="203" class="lane" >stream 61 · 主计算</text>
+<rect x="210" y="178" width="1422" height="38" rx="3" fill="white" stroke="#e2e8f0"/>
+<text x="32" y="263" class="lane" >stream 52 · Shared</text>
+<rect x="210" y="238" width="1422" height="38" rx="3" fill="white" stroke="#e2e8f0"/>
+<text x="32" y="323" class="lane" >stream 27 · AI_CPU</text>
+<rect x="210" y="298" width="1422" height="38" rx="3" fill="white" stroke="#e2e8f0"/>
+<text x="32" y="383" class="lane" >通信记录 · stream未知</text>
+<rect x="210" y="358" width="1422" height="38" rx="3" fill="white" stroke="#e2e8f0"/>
+<rect x="444.0336270731707" y="240" width="359.2773175609756" height="34" fill="#e2e8f0" stroke="#94a3b8" stroke-dasharray="5 4"/>
+<text x="623.6722858536584" y="261" class="axis" text-anchor="middle">无所列 Shared kernel：2071.782 μs</text>
+<g><title>246770 HcPre: 0.000–979.470 μs; duration 979.470 μs</title><rect x="210.000" y="181" width="169.854" height="32" rx="3.00" fill="#7c3aed"/>
+<text x="294.92721585365854" y="202" class="bar" text-anchor="middle">HcPre</text>
+</g>
+<g><title>246771 RmsNorm: 979.492–1047.219 μs; duration 67.727 μs</title><rect x="379.858" y="181" width="11.745" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246772 sk_scope_kernel_begin: 1047.241–1047.900 μs; duration 0.659 μs</title><rect x="391.607" y="181" width="0.114" height="32" rx="0.04" fill="#94a3b8"/>
+</g>
+<g><title>246773 sk_placeholder: 1047.922–1048.509 μs; duration 0.587 μs</title><rect x="391.725" y="181" width="0.102" height="32" rx="0.03" fill="#94a3b8"/>
+</g>
+<g><title>246774 sk_placeholder: 1048.531–1049.061 μs; duration 0.530 μs</title><rect x="391.831" y="181" width="0.092" height="32" rx="0.03" fill="#94a3b8"/>
+</g>
+<g><title>246778 MatMulV3（Router）: 1049.132–1113.383 μs; duration 64.251 μs</title><rect x="391.935" y="181" width="11.142" height="32" rx="3.00" fill="#2563eb"/>
+</g>
+<g><title>246777 DynamicMxQuant（Shared）: 1049.915–1150.561 μs; duration 100.646 μs</title><rect x="392.071" y="241" width="17.453" height="32" rx="3.00" fill="#f59e0b"/>
+</g>
+<g><title>246782 MoeGatingTopKHash: 1113.454–1229.378 μs; duration 115.924 μs</title><rect x="403.089" y="181" width="20.103" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246781 QuantBatchMatmulV3（Shared Gate/Up）: 1150.631–1349.561 μs; duration 198.930 μs</title><rect x="409.536" y="241" width="34.497" height="32" rx="3.00" fill="#f59e0b"/>
+</g>
+<g><title>246784 Index: 1229.449–1235.085 μs; duration 5.636 μs</title><rect x="423.204" y="181" width="0.977" height="32" rx="0.33" fill="#0d9488"/>
+</g>
+<g><title>246785 NotEqual: 1235.107–1240.533 μs; duration 5.426 μs</title><rect x="424.186" y="181" width="0.941" height="32" rx="0.31" fill="#0d9488"/>
+</g>
+<g><title>246786 Cast: 1240.555–1243.112 μs; duration 2.557 μs</title><rect x="425.130" y="181" width="0.443" height="32" rx="0.15" fill="#0d9488"/>
+</g>
+<g><title>246787 Mul: 1243.134–1246.041 μs; duration 2.907 μs</title><rect x="425.578" y="181" width="0.504" height="32" rx="0.17" fill="#0d9488"/>
+</g>
+<g><title>246788 MoeInitRoutingV3: 1246.063–1503.372 μs; duration 257.309 μs</title><rect x="426.086" y="181" width="44.621" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246789 Range: 1503.394–1508.124 μs; duration 4.730 μs</title><rect x="470.711" y="181" width="0.820" height="32" rx="0.27" fill="#0d9488"/>
+</g>
+<g><title>246790 ReduceSum: 1508.146–1511.713 μs; duration 3.567 μs</title><rect x="471.535" y="181" width="0.619" height="32" rx="0.21" fill="#0d9488"/>
+</g>
+<g><title>246791 GreaterEqual: 1511.735–1515.867 μs; duration 4.132 μs</title><rect x="472.157" y="181" width="0.717" height="32" rx="0.24" fill="#0d9488"/>
+</g>
+<g><title>246792 LogicalNot: 1515.889–1518.394 μs; duration 2.505 μs</title><rect x="472.877" y="181" width="0.434" height="32" rx="0.14" fill="#0d9488"/>
+</g>
+<g><title>246793 Cast: 1518.416–1520.339 μs; duration 1.923 μs</title><rect x="473.316" y="181" width="0.333" height="32" rx="0.11" fill="#0d9488"/>
+</g>
+<g><title>246794 Mul（路由缓冲区掩码）: 1520.361–1906.858 μs; duration 386.497 μs</title><rect x="473.653" y="181" width="67.024" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246795 GroupedMatmul（Routed Gate/Up）: 1906.880–3263.674 μs; duration 1356.794 μs</title><rect x="540.681" y="181" width="235.288" height="32" rx="3.00" fill="#2563eb"/>
+<text x="658.3248651219512" y="202" class="bar" text-anchor="middle">GMM1</text>
+</g>
+<g><title>246796 SwigluGroupQuant（Routed）: 3263.696–3420.578 μs; duration 156.882 μs</title><rect x="775.973" y="181" width="27.206" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246798 GroupedMatmul（Routed Down）: 3420.649–4127.329 μs; duration 706.680 μs</title><rect x="803.191" y="181" width="122.549" height="32" rx="3.00" fill="#2563eb"/>
+<text x="864.4649217073171" y="202" class="bar" text-anchor="middle">GMM2</text>
+</g>
+<g><title>246803 SwigluGroupQuant（Shared）: 3421.343–4173.983 μs; duration 752.640 μs</title><rect x="803.311" y="241" width="130.519" height="32" rx="3.00" fill="#f59e0b"/>
+<text x="868.5703397560976" y="262" class="bar" text-anchor="middle">SwiGLU + Quant</text>
+</g>
+<g><title>246800 Cast（路由权重）: 4127.400–4173.411 μs; duration 46.011 μs</title><rect x="925.752" y="181" width="7.979" height="32" rx="2.66" fill="#0d9488"/>
+</g>
+<g><title>246801 MoeFinalizeRoutingV2: 4173.433–4415.594 μs; duration 242.161 μs</title><rect x="933.734" y="181" width="41.994" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246805 QuantBatchMatmulV3（Shared Down）: 4174.053–4395.402 μs; duration 221.349 μs</title><rect x="933.842" y="241" width="38.385" height="32" rx="3.00" fill="#f59e0b"/>
+</g>
+<g><title>249708 HcclLaunchAicpuKernel: 4198.807–4273.006 μs; duration 74.199 μs</title><rect x="938.135" y="301" width="12.867" height="32" rx="3.00" fill="#64748b"/>
+</g>
+<g><title>246808 sk_placeholder: 4415.664–4416.311 μs; duration 0.647 μs</title><rect x="975.741" y="181" width="0.112" height="32" rx="0.04" fill="#94a3b8"/>
+</g>
+<g><title>246809 sk_placeholder: 4416.333–4416.882 μs; duration 0.549 μs</title><rect x="975.857" y="181" width="0.095" height="32" rx="0.03" fill="#94a3b8"/>
+</g>
+<g><title>246810 sk_scope_kernel_end: 4416.904–4417.667 μs; duration 0.763 μs</title><rect x="975.956" y="181" width="0.132" height="32" rx="0.04" fill="#94a3b8"/>
+</g>
+<g><title>246811 Add（合并 Shared/Routed）: 4417.689–4579.299 μs; duration 161.610 μs</title><rect x="976.092" y="181" width="28.026" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>— hcom_allReduce_AicpuKernel: 4580.011–7276.816 μs; duration 2696.805 μs</title><rect x="1004.241" y="361" width="467.665" height="32" rx="3.00" fill="#dc2626"/>
+<text x="1238.0736581707317" y="382" class="bar" text-anchor="middle">AllReduce</text>
+</g>
+<g><title>246820 HcPost: 7277.627–7721.490 μs; duration 443.863 μs</title><rect x="1472.047" y="181" width="76.972" height="32" rx="3.00" fill="#7c3aed"/>
+<text x="1510.5331935365853" y="202" class="bar" text-anchor="middle">HcPost</text>
+</g>
+<g><title>246821 TensorMove（Post 后）: 7721.512–8150.031 μs; duration 428.519 μs</title><rect x="1549.023" y="181" width="74.311" height="32" rx="3.00" fill="#94a3b8"/>
+<text x="1586.1789113414634" y="202" class="bar" text-anchor="middle">Copy</text>
+</g>
+<line x1="210" y1="409" x2="210" y2="416" stroke="#cbd5e1" />
+<text x="210" y="435" class="axis" text-anchor="middle">0</text>
+<line x1="383.4146341463414" y1="409" x2="383.4146341463414" y2="416" stroke="#cbd5e1" />
+<text x="383.4146341463414" y="435" class="axis" text-anchor="middle">1000</text>
+<line x1="556.8292682926829" y1="409" x2="556.8292682926829" y2="416" stroke="#cbd5e1" />
+<text x="556.8292682926829" y="435" class="axis" text-anchor="middle">2000</text>
+<line x1="730.2439024390244" y1="409" x2="730.2439024390244" y2="416" stroke="#cbd5e1" />
+<text x="730.2439024390244" y="435" class="axis" text-anchor="middle">3000</text>
+<line x1="903.6585365853658" y1="409" x2="903.6585365853658" y2="416" stroke="#cbd5e1" />
+<text x="903.6585365853658" y="435" class="axis" text-anchor="middle">4000</text>
+<line x1="1077.0731707317073" y1="409" x2="1077.0731707317073" y2="416" stroke="#cbd5e1" />
+<text x="1077.0731707317073" y="435" class="axis" text-anchor="middle">5000</text>
+<line x1="1250.4878048780488" y1="409" x2="1250.4878048780488" y2="416" stroke="#cbd5e1" />
+<text x="1250.4878048780488" y="435" class="axis" text-anchor="middle">6000</text>
+<line x1="1423.90243902439" y1="409" x2="1423.90243902439" y2="416" stroke="#cbd5e1" />
+<text x="1423.90243902439" y="435" class="axis" text-anchor="middle">7000</text>
+<line x1="1597.3170731707316" y1="409" x2="1597.3170731707316" y2="416" stroke="#cbd5e1" />
+<text x="1597.3170731707316" y="435" class="axis" text-anchor="middle">8000</text>
+<line x1="210" y1="414" x2="1632" y2="414" stroke="#cbd5e1" />
+<text x="1665" y="435" class="axis" text-anchor="end">μs</text>
+<text x="32" y="486" class="panel" >B｜放大 Router 阶段：共享量化 / Gate-Up 覆盖主流 Router / TopK / 路由准备</text>
+<text x="32" y="541" class="lane" >stream 61</text>
+<rect x="210" y="516" width="1422" height="38" rx="3" fill="white" stroke="#e2e8f0"/>
+<text x="32" y="601" class="lane" >stream 52</text>
+<rect x="210" y="576" width="1422" height="38" rx="3" fill="white" stroke="#e2e8f0"/>
+<g><title>246771 RmsNorm: 979.492–1047.219 μs; duration 67.727 μs</title><rect x="210.000" y="519" width="20.531" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246772 sk_scope_kernel_begin: 1047.241–1047.900 μs; duration 0.659 μs</title><rect x="230.593" y="519" width="1.874" height="32" rx="0.62" fill="#94a3b8"/>
+</g>
+<g><title>246773 sk_placeholder: 1047.922–1048.509 μs; duration 0.587 μs</title><rect x="232.530" y="519" width="1.669" height="32" rx="0.56" fill="#94a3b8"/>
+</g>
+<g><title>246774 sk_placeholder: 1048.531–1049.061 μs; duration 0.530 μs</title><rect x="234.262" y="519" width="1.507" height="32" rx="0.50" fill="#94a3b8"/>
+</g>
+<g><title>246778 MatMulV3（Router）: 1049.132–1113.383 μs; duration 64.251 μs</title><rect x="235.971" y="519" width="182.730" height="32" rx="3.00" fill="#2563eb"/>
+<text x="327.3363300000001" y="540" class="bar" text-anchor="middle">Router</text>
+</g>
+<g><title>246777 DynamicMxQuant（Shared）: 1049.915–1150.561 μs; duration 100.646 μs</title><rect x="238.198" y="579" width="286.237" height="32" rx="3.00" fill="#f59e0b"/>
+<text x="381.3168719999999" y="600" class="bar" text-anchor="middle">MX Quant</text>
+</g>
+<g><title>246782 MoeGatingTopKHash: 1113.454–1229.378 μs; duration 115.924 μs</title><rect x="418.903" y="519" width="329.688" height="32" rx="3.00" fill="#0d9488"/>
+<text x="583.7471039999998" y="540" class="bar" text-anchor="middle">TopK</text>
+</g>
+<g><title>246781 QuantBatchMatmulV3（Shared Gate/Up）: 1150.631–1349.561 μs; duration 198.930 μs</title><rect x="524.635" y="579" width="565.757" height="32" rx="3.00" fill="#f59e0b"/>
+<text x="807.513024" y="600" class="bar" text-anchor="middle">Gate/Up</text>
+</g>
+<g><title>246784 Index: 1229.449–1235.085 μs; duration 5.636 μs</title><rect x="748.793" y="519" width="16.029" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246785 NotEqual: 1235.107–1240.533 μs; duration 5.426 μs</title><rect x="764.884" y="519" width="15.432" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246786 Cast: 1240.555–1243.112 μs; duration 2.557 μs</title><rect x="780.378" y="519" width="7.272" height="32" rx="2.42" fill="#0d9488"/>
+</g>
+<g><title>246787 Mul: 1243.134–1246.041 μs; duration 2.907 μs</title><rect x="787.713" y="519" width="8.268" height="32" rx="2.76" fill="#0d9488"/>
+</g>
+<g><title>246788 MoeInitRoutingV3: 1246.063–1503.372 μs; duration 257.309 μs</title><rect x="796.043" y="519" width="731.787" height="32" rx="3.00" fill="#0d9488"/>
+<text x="1161.9365700000003" y="540" class="bar" text-anchor="middle">InitRouting</text>
+</g>
+<g><title>246789 Range: 1503.394–1508.124 μs; duration 4.730 μs</title><rect x="1527.893" y="519" width="13.452" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246790 ReduceSum: 1508.146–1511.713 μs; duration 3.567 μs</title><rect x="1541.407" y="519" width="10.145" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246791 GreaterEqual: 1511.735–1515.867 μs; duration 4.132 μs</title><rect x="1551.614" y="519" width="11.751" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246792 LogicalNot: 1515.889–1518.394 μs; duration 2.505 μs</title><rect x="1563.428" y="519" width="7.124" height="32" rx="2.37" fill="#0d9488"/>
+</g>
+<g><title>246793 Cast: 1518.416–1520.339 μs; duration 1.923 μs</title><rect x="1570.615" y="519" width="5.469" height="32" rx="1.82" fill="#0d9488"/>
+</g>
+<g><title>246794 Mul（路由缓冲区掩码）: 1520.361–1906.858 μs; duration 386.497 μs</title><rect x="1576.147" y="519" width="55.853" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<line x1="210" y1="625" x2="210" y2="632" stroke="#cbd5e1" />
+<text x="210" y="651" class="axis" text-anchor="middle">1040</text>
+<line x1="494.40000000000003" y1="625" x2="494.40000000000003" y2="632" stroke="#cbd5e1" />
+<text x="494.40000000000003" y="651" class="axis" text-anchor="middle">1140</text>
+<line x1="778.8000000000001" y1="625" x2="778.8000000000001" y2="632" stroke="#cbd5e1" />
+<text x="778.8000000000001" y="651" class="axis" text-anchor="middle">1240</text>
+<line x1="1063.1999999999998" y1="625" x2="1063.1999999999998" y2="632" stroke="#cbd5e1" />
+<text x="1063.1999999999998" y="651" class="axis" text-anchor="middle">1340</text>
+<line x1="1347.6000000000001" y1="625" x2="1347.6000000000001" y2="632" stroke="#cbd5e1" />
+<text x="1347.6000000000001" y="651" class="axis" text-anchor="middle">1440</text>
+<line x1="1632" y1="625" x2="1632" y2="632" stroke="#cbd5e1" />
+<text x="1632" y="651" class="axis" text-anchor="middle">1540</text>
+<line x1="210" y1="630" x2="1632" y2="630" stroke="#cbd5e1" />
+<text x="1665" y="651" class="axis" text-anchor="end">μs</text>
+<text x="32" y="703" class="panel" >C｜放大 FFN 后半段：Shared SwiGLU 覆盖 GMM2；Shared Down 覆盖 Finalize</text>
+<text x="32" y="760" class="lane" >stream 61</text>
+<rect x="210" y="735" width="1422" height="38" rx="3" fill="white" stroke="#e2e8f0"/>
+<text x="32" y="820" class="lane" >stream 52</text>
+<rect x="210" y="795" width="1422" height="38" rx="3" fill="white" stroke="#e2e8f0"/>
+<text x="32" y="880" class="lane" >stream 27</text>
+<rect x="210" y="855" width="1422" height="38" rx="3" fill="white" stroke="#e2e8f0"/>
+<g><title>246795 GroupedMatmul（Routed Gate/Up）: 1906.880–3263.674 μs; duration 1356.794 μs</title><rect x="210.000" y="738" width="14.403" height="32" rx="3.00" fill="#2563eb"/>
+</g>
+<g><title>246796 SwigluGroupQuant（Routed）: 3263.696–3420.578 μs; duration 156.882 μs</title><rect x="224.426" y="738" width="165.249" height="32" rx="3.00" fill="#0d9488"/>
+<text x="307.0509733333333" y="759" class="bar" text-anchor="middle">SwiGLU</text>
+</g>
+<g><title>246798 GroupedMatmul（Routed Down）: 3420.649–4127.329 μs; duration 706.680 μs</title><rect x="389.750" y="738" width="744.370" height="32" rx="3.00" fill="#2563eb"/>
+<text x="761.9350799999997" y="759" class="bar" text-anchor="middle">GMM2</text>
+</g>
+<g><title>246803 SwigluGroupQuant（Shared）: 3421.343–4173.983 μs; duration 752.640 μs</title><rect x="390.481" y="798" width="792.781" height="32" rx="3.00" fill="#f59e0b"/>
+<text x="786.8716933333333" y="819" class="bar" text-anchor="middle">SwiGLU + Quant</text>
+</g>
+<g><title>246800 Cast（路由权重）: 4127.400–4173.411 μs; duration 46.011 μs</title><rect x="1134.195" y="738" width="48.465" height="32" rx="3.00" fill="#0d9488"/>
+</g>
+<g><title>246801 MoeFinalizeRoutingV2: 4173.433–4415.594 μs; duration 242.161 μs</title><rect x="1182.683" y="738" width="255.076" height="32" rx="3.00" fill="#0d9488"/>
+<text x="1310.220886666667" y="759" class="bar" text-anchor="middle">Finalize</text>
+</g>
+<g><title>246805 QuantBatchMatmulV3（Shared Down）: 4174.053–4395.402 μs; duration 221.349 μs</title><rect x="1183.336" y="798" width="233.154" height="32" rx="3.00" fill="#f59e0b"/>
+<text x="1299.9129666666665" y="819" class="bar" text-anchor="middle">Down</text>
+</g>
+<g><title>249708 HcclLaunchAicpuKernel: 4198.807–4273.006 μs; duration 74.199 μs</title><rect x="1209.410" y="858" width="78.156" height="32" rx="3.00" fill="#64748b"/>
+</g>
+<g><title>246808 sk_placeholder: 4415.664–4416.311 μs; duration 0.647 μs</title><rect x="1437.833" y="738" width="0.682" height="32" rx="0.23" fill="#94a3b8"/>
+</g>
+<g><title>246809 sk_placeholder: 4416.333–4416.882 μs; duration 0.549 μs</title><rect x="1438.537" y="738" width="0.578" height="32" rx="0.19" fill="#94a3b8"/>
+</g>
+<g><title>246810 sk_scope_kernel_end: 4416.904–4417.667 μs; duration 0.763 μs</title><rect x="1439.139" y="738" width="0.804" height="32" rx="0.27" fill="#94a3b8"/>
+</g>
+<g><title>246811 Add（合并 Shared/Routed）: 4417.689–4579.299 μs; duration 161.610 μs</title><rect x="1439.966" y="738" width="170.229" height="32" rx="3.00" fill="#0d9488"/>
+<text x="1525.0803466666669" y="759" class="bar" text-anchor="middle">Add</text>
+</g>
+<line x1="210" y1="904" x2="210" y2="911" stroke="#cbd5e1" />
+<text x="210" y="930" class="axis" text-anchor="middle">3250</text>
+<line x1="473.3333333333333" y1="904" x2="473.3333333333333" y2="911" stroke="#cbd5e1" />
+<text x="473.3333333333333" y="930" class="axis" text-anchor="middle">3500</text>
+<line x1="736.6666666666666" y1="904" x2="736.6666666666666" y2="911" stroke="#cbd5e1" />
+<text x="736.6666666666666" y="930" class="axis" text-anchor="middle">3750</text>
+<line x1="1000" y1="904" x2="1000" y2="911" stroke="#cbd5e1" />
+<text x="1000" y="930" class="axis" text-anchor="middle">4000</text>
+<line x1="1263.3333333333333" y1="904" x2="1263.3333333333333" y2="911" stroke="#cbd5e1" />
+<text x="1263.3333333333333" y="930" class="axis" text-anchor="middle">4250</text>
+<line x1="1526.6666666666667" y1="904" x2="1526.6666666666667" y2="911" stroke="#cbd5e1" />
+<text x="1526.6666666666667" y="930" class="axis" text-anchor="middle">4500</text>
+<line x1="210" y1="909" x2="1632" y2="909" stroke="#cbd5e1" />
+<text x="1665" y="930" class="axis" text-anchor="end">μs</text>
+<text x="32" y="969" class="note" >Shared Down 4395.402 μs 完成，比主流 Finalize 结束早 20.192 μs；本次 Shared 尾部未拖住 Add。</text>
+<text x="32" y="997" class="note" >AllReduce 区间 2696.805 μs（34.93%）；其发生时，所列 Shared kernel 已全部完成。</text>
+<text x="32" y="1025" class="axis" >白色/灰色空档不等于整卡空闲；区间交集不等于已测得的加速收益。极短 kernel 请查 Markdown 完整时间表。</text>
+</svg>

@@ -1,0 +1,374 @@
+{
+  "updated": "2026-12-12",
+  "scope": "用户在本聊天粘贴的单设备MoE/FFN记录；不是C4 attention trace。",
+  "time_unit": "us",
+  "origin": "1797117821129452.690",
+  "rows": [
+    {
+      "task": "246770",
+      "stream": "61",
+      "op": "HcPre",
+      "start": "0.000",
+      "duration": "979.470",
+      "end": "979.470"
+    },
+    {
+      "task": "246771",
+      "stream": "61",
+      "op": "RmsNorm",
+      "start": "979.492",
+      "duration": "67.727",
+      "end": "1047.219"
+    },
+    {
+      "task": "246772",
+      "stream": "61",
+      "op": "sk_scope_kernel_begin",
+      "start": "1047.241",
+      "duration": "0.659",
+      "end": "1047.900"
+    },
+    {
+      "task": "246773",
+      "stream": "61",
+      "op": "sk_placeholder",
+      "start": "1047.922",
+      "duration": "0.587",
+      "end": "1048.509"
+    },
+    {
+      "task": "246774",
+      "stream": "61",
+      "op": "sk_placeholder",
+      "start": "1048.531",
+      "duration": "0.530",
+      "end": "1049.061"
+    },
+    {
+      "task": "246778",
+      "stream": "61",
+      "op": "MatMulV3（Router）",
+      "start": "1049.132",
+      "duration": "64.251",
+      "end": "1113.383"
+    },
+    {
+      "task": "246777",
+      "stream": "52",
+      "op": "DynamicMxQuant（Shared）",
+      "start": "1049.915",
+      "duration": "100.646",
+      "end": "1150.561"
+    },
+    {
+      "task": "246782",
+      "stream": "61",
+      "op": "MoeGatingTopKHash",
+      "start": "1113.454",
+      "duration": "115.924",
+      "end": "1229.378"
+    },
+    {
+      "task": "246781",
+      "stream": "52",
+      "op": "QuantBatchMatmulV3（Shared Gate/Up）",
+      "start": "1150.631",
+      "duration": "198.930",
+      "end": "1349.561"
+    },
+    {
+      "task": "246784",
+      "stream": "61",
+      "op": "Index",
+      "start": "1229.449",
+      "duration": "5.636",
+      "end": "1235.085"
+    },
+    {
+      "task": "246785",
+      "stream": "61",
+      "op": "NotEqual",
+      "start": "1235.107",
+      "duration": "5.426",
+      "end": "1240.533"
+    },
+    {
+      "task": "246786",
+      "stream": "61",
+      "op": "Cast",
+      "start": "1240.555",
+      "duration": "2.557",
+      "end": "1243.112"
+    },
+    {
+      "task": "246787",
+      "stream": "61",
+      "op": "Mul",
+      "start": "1243.134",
+      "duration": "2.907",
+      "end": "1246.041"
+    },
+    {
+      "task": "246788",
+      "stream": "61",
+      "op": "MoeInitRoutingV3",
+      "start": "1246.063",
+      "duration": "257.309",
+      "end": "1503.372"
+    },
+    {
+      "task": "246789",
+      "stream": "61",
+      "op": "Range",
+      "start": "1503.394",
+      "duration": "4.730",
+      "end": "1508.124"
+    },
+    {
+      "task": "246790",
+      "stream": "61",
+      "op": "ReduceSum",
+      "start": "1508.146",
+      "duration": "3.567",
+      "end": "1511.713"
+    },
+    {
+      "task": "246791",
+      "stream": "61",
+      "op": "GreaterEqual",
+      "start": "1511.735",
+      "duration": "4.132",
+      "end": "1515.867"
+    },
+    {
+      "task": "246792",
+      "stream": "61",
+      "op": "LogicalNot",
+      "start": "1515.889",
+      "duration": "2.505",
+      "end": "1518.394"
+    },
+    {
+      "task": "246793",
+      "stream": "61",
+      "op": "Cast",
+      "start": "1518.416",
+      "duration": "1.923",
+      "end": "1520.339"
+    },
+    {
+      "task": "246794",
+      "stream": "61",
+      "op": "Mul（路由缓冲区掩码）",
+      "start": "1520.361",
+      "duration": "386.497",
+      "end": "1906.858"
+    },
+    {
+      "task": "246795",
+      "stream": "61",
+      "op": "GroupedMatmul（Routed Gate/Up）",
+      "start": "1906.880",
+      "duration": "1356.794",
+      "end": "3263.674"
+    },
+    {
+      "task": "246796",
+      "stream": "61",
+      "op": "SwigluGroupQuant（Routed）",
+      "start": "3263.696",
+      "duration": "156.882",
+      "end": "3420.578"
+    },
+    {
+      "task": "246798",
+      "stream": "61",
+      "op": "GroupedMatmul（Routed Down）",
+      "start": "3420.649",
+      "duration": "706.680",
+      "end": "4127.329"
+    },
+    {
+      "task": "246803",
+      "stream": "52",
+      "op": "SwigluGroupQuant（Shared）",
+      "start": "3421.343",
+      "duration": "752.640",
+      "end": "4173.983"
+    },
+    {
+      "task": "246800",
+      "stream": "61",
+      "op": "Cast（路由权重）",
+      "start": "4127.400",
+      "duration": "46.011",
+      "end": "4173.411"
+    },
+    {
+      "task": "246801",
+      "stream": "61",
+      "op": "MoeFinalizeRoutingV2",
+      "start": "4173.433",
+      "duration": "242.161",
+      "end": "4415.594"
+    },
+    {
+      "task": "246805",
+      "stream": "52",
+      "op": "QuantBatchMatmulV3（Shared Down）",
+      "start": "4174.053",
+      "duration": "221.349",
+      "end": "4395.402"
+    },
+    {
+      "task": "249708",
+      "stream": "27",
+      "op": "HcclLaunchAicpuKernel",
+      "start": "4198.807",
+      "duration": "74.199",
+      "end": "4273.006"
+    },
+    {
+      "task": "246808",
+      "stream": "61",
+      "op": "sk_placeholder",
+      "start": "4415.664",
+      "duration": "0.647",
+      "end": "4416.311"
+    },
+    {
+      "task": "246809",
+      "stream": "61",
+      "op": "sk_placeholder",
+      "start": "4416.333",
+      "duration": "0.549",
+      "end": "4416.882"
+    },
+    {
+      "task": "246810",
+      "stream": "61",
+      "op": "sk_scope_kernel_end",
+      "start": "4416.904",
+      "duration": "0.763",
+      "end": "4417.667"
+    },
+    {
+      "task": "246811",
+      "stream": "61",
+      "op": "Add（合并 Shared/Routed）",
+      "start": "4417.689",
+      "duration": "161.610",
+      "end": "4579.299"
+    },
+    {
+      "task": "—",
+      "stream": "—",
+      "op": "hcom_allReduce_AicpuKernel",
+      "start": "4580.011",
+      "duration": "2696.805",
+      "end": "7276.816"
+    },
+    {
+      "task": "246820",
+      "stream": "61",
+      "op": "HcPost",
+      "start": "7277.627",
+      "duration": "443.863",
+      "end": "7721.490"
+    },
+    {
+      "task": "246821",
+      "stream": "61",
+      "op": "TensorMove（Post 后）",
+      "start": "7721.512",
+      "duration": "428.519",
+      "end": "8150.031"
+    }
+  ],
+  "overlaps": [
+    {
+      "shared": "246777",
+      "main": "246778",
+      "start": "1049.915",
+      "end": "1113.383",
+      "overlap": "63.468"
+    },
+    {
+      "shared": "246777",
+      "main": "246782",
+      "start": "1113.454",
+      "end": "1150.561",
+      "overlap": "37.107"
+    },
+    {
+      "shared": "246781",
+      "main": "246782",
+      "start": "1150.631",
+      "end": "1229.378",
+      "overlap": "78.747"
+    },
+    {
+      "shared": "246781",
+      "main": "246784",
+      "start": "1229.449",
+      "end": "1235.085",
+      "overlap": "5.636"
+    },
+    {
+      "shared": "246781",
+      "main": "246785",
+      "start": "1235.107",
+      "end": "1240.533",
+      "overlap": "5.426"
+    },
+    {
+      "shared": "246781",
+      "main": "246786",
+      "start": "1240.555",
+      "end": "1243.112",
+      "overlap": "2.557"
+    },
+    {
+      "shared": "246781",
+      "main": "246787",
+      "start": "1243.134",
+      "end": "1246.041",
+      "overlap": "2.907"
+    },
+    {
+      "shared": "246781",
+      "main": "246788",
+      "start": "1246.063",
+      "end": "1349.561",
+      "overlap": "103.498"
+    },
+    {
+      "shared": "246803",
+      "main": "246798",
+      "start": "3421.343",
+      "end": "4127.329",
+      "overlap": "705.986"
+    },
+    {
+      "shared": "246803",
+      "main": "246800",
+      "start": "4127.400",
+      "end": "4173.411",
+      "overlap": "46.011"
+    },
+    {
+      "shared": "246803",
+      "main": "246801",
+      "start": "4173.433",
+      "end": "4173.983",
+      "overlap": "0.550"
+    },
+    {
+      "shared": "246805",
+      "main": "246801",
+      "start": "4174.053",
+      "end": "4395.402",
+      "overlap": "221.349"
+    }
+  ]
+}

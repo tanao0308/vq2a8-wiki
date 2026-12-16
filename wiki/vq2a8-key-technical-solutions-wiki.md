@@ -12,9 +12,9 @@
 
 一个索引表示两个权重分量，因此索引负载平均为 2 bit/权重。码本和逐行缩放系数单独存储，实际权重体积还包括这些辅助数据。离线量化工具完成码本求解、校准与混精选择，推理框架读取量化产物。
 
-![VQ2 编码示例与混精推理计算](../graph/vq2a8_quantization.png)
+![VQ2 编码示例与混精推理计算](../asset/vq2a8_quantization.svg)
 
-[查看 SVG 矢量图](../graph/vq2a8_quantization.svg)
+[查看 SVG 矢量图](../asset/vq2a8_quantization.svg)
 
 图中数值仅用于说明编码关系。一个压缩字节 `0xA3` 的低 4 bit 为 3，高 4 bit 为 10，两次查表得到同一输入列、连续四个输出行的四个权重分量，再分别乘对应行的 scale。逻辑恢复关系为
 

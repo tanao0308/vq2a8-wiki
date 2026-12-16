@@ -1,0 +1,390 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1380" viewBox="0 0 2200 1380" role="img" aria-labelledby="title desc">
+<title id="title">C4 attention：按实际 stream 排列、按 A 至 I 子流程连线的时间图</title>
+<desc id="desc">53条实测记录。方块宽度严格按duration绘制，位置按真实时间。保留stream61、51、27与stream未知的通信轨道。同色线连接同一子流程的算子，B/C共享hidden量化节点。</desc>
+<defs>
+<marker id="arrow-A" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 Z" fill="#64748b"/></marker>
+<marker id="arrow-B" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 Z" fill="#2563eb"/></marker>
+<marker id="arrow-C" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 Z" fill="#0891b2"/></marker>
+<marker id="arrow-D" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 Z" fill="#b45309"/></marker>
+<marker id="arrow-E" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 Z" fill="#db2777"/></marker>
+<marker id="arrow-F" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 Z" fill="#7c3aed"/></marker>
+<marker id="arrow-G" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 Z" fill="#4d7c0f"/></marker>
+<marker id="arrow-H" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 Z" fill="#dc2626"/></marker>
+<marker id="arrow-I" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 Z" fill="#059669"/></marker>
+<linearGradient id="shared-bc"><stop offset="0%" stop-color="#2563eb"/><stop offset="50%" stop-color="#2563eb"/><stop offset="50%" stop-color="#0891b2"/><stop offset="100%" stop-color="#0891b2"/></linearGradient></defs>
+<style>text{font-family:"Microsoft YaHei","Segoe UI",sans-serif;fill:#0f172a}.title{font-size:29px;font-weight:700}.sub{font-size:17px;fill:#475569}.panel{font-size:21px;font-weight:700}.axis{font-size:14px;fill:#64748b}.lane{font-size:17px;font-weight:600}.bar{font-size:13px;fill:white;font-weight:600}.id{font-size:12px;fill:white}.note{font-size:17px;fill:#334155}.linklabel{font-size:14px;font-weight:700;paint-order:stroke;stroke:#f8fafc;stroke-width:5px;stroke-linejoin:round}</style>
+<rect width="2200" height="1380" fill="#f8fafc"/>
+<text x="30" y="44" class="title" >C4 attention：实际 stream × 时间，A～I 子流程用同色连线</text>
+<text x="30" y="77" class="sub" >8192-token 样本 · device 4 · 53 条记录 · 起点为 HcPre · 方块宽度 = 实际 Duration；连线不占用执行时间</text>
+<line x1="30" y1="110" x2="56" y2="110" stroke="#64748b" stroke-width="3" marker-end="url(#arrow-A)"/><rect x="66" y="102" width="15" height="15" rx="3" fill="#64748b"/>
+<text x="91" y="115" class="sub" >A 输入与 HC 前处理</text>
+<line x1="740" y1="110" x2="766" y2="110" stroke="#2563eb" stroke-width="3" marker-end="url(#arrow-B)"/><rect x="776" y="102" width="15" height="15" rx="3" fill="#2563eb"/>
+<text x="801" y="115" class="sub" >B 主 Q</text>
+<line x1="1450" y1="110" x2="1476" y2="110" stroke="#0891b2" stroke-width="3" marker-end="url(#arrow-C)"/><rect x="1486" y="102" width="15" height="15" rx="3" fill="#0891b2"/>
+<text x="1511" y="115" class="sub" >C 近期 SWA KV</text>
+<line x1="30" y1="139" x2="56" y2="139" stroke="#b45309" stroke-width="3" marker-end="url(#arrow-D)"/><rect x="66" y="131" width="15" height="15" rx="3" fill="#b45309"/>
+<text x="91" y="144" class="sub" >D 主 C4 压缩 KV</text>
+<line x1="740" y1="139" x2="766" y2="139" stroke="#db2777" stroke-width="3" marker-end="url(#arrow-E)"/><rect x="776" y="131" width="15" height="15" rx="3" fill="#db2777"/>
+<text x="801" y="144" class="sub" >E Indexer K</text>
+<line x1="1450" y1="139" x2="1476" y2="139" stroke="#7c3aed" stroke-width="3" marker-end="url(#arrow-F)"/><rect x="1486" y="131" width="15" height="15" rx="3" fill="#7c3aed"/>
+<text x="1511" y="144" class="sub" >F Indexer Q</text>
+<line x1="30" y1="168" x2="56" y2="168" stroke="#4d7c0f" stroke-width="3" marker-end="url(#arrow-G)"/><rect x="66" y="160" width="15" height="15" rx="3" fill="#4d7c0f"/>
+<text x="91" y="173" class="sub" >G head 权重与 TopK</text>
+<line x1="740" y1="168" x2="766" y2="168" stroke="#dc2626" stroke-width="3" marker-end="url(#arrow-H)"/><rect x="776" y="160" width="15" height="15" rx="3" fill="#dc2626"/>
+<text x="801" y="173" class="sub" >H 核心稀疏 attention</text>
+<line x1="1450" y1="168" x2="1476" y2="168" stroke="#059669" stroke-width="3" marker-end="url(#arrow-I)"/><rect x="1486" y="160" width="15" height="15" rx="3" fill="#059669"/>
+<text x="1511" y="173" class="sub" >I 输出投影与 HC 写回</text>
+<text x="30" y="222" class="panel" >全局｜保留全部计算 / AI_CPU stream 与独立通信轨道</text>
+<defs><clipPath id="clip-full"><rect x="204" y="240" width="1952" height="461"/></clipPath></defs>
+<line x1="205" y1="240" x2="205" y2="700" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="205" y="725" class="axis" text-anchor="middle">0</text>
+<line x1="350.5223880597015" y1="240" x2="350.5223880597015" y2="700" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="350.5223880597015" y="725" class="axis" text-anchor="middle">1000</text>
+<line x1="496.04477611940297" y1="240" x2="496.04477611940297" y2="700" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="496.04477611940297" y="725" class="axis" text-anchor="middle">2000</text>
+<line x1="641.5671641791046" y1="240" x2="641.5671641791046" y2="700" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="641.5671641791046" y="725" class="axis" text-anchor="middle">3000</text>
+<line x1="787.0895522388059" y1="240" x2="787.0895522388059" y2="700" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="787.0895522388059" y="725" class="axis" text-anchor="middle">4000</text>
+<line x1="932.6119402985075" y1="240" x2="932.6119402985075" y2="700" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="932.6119402985075" y="725" class="axis" text-anchor="middle">5000</text>
+<line x1="1078.1343283582091" y1="240" x2="1078.1343283582091" y2="700" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="1078.1343283582091" y="725" class="axis" text-anchor="middle">6000</text>
+<line x1="1223.6567164179105" y1="240" x2="1223.6567164179105" y2="700" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="1223.6567164179105" y="725" class="axis" text-anchor="middle">7000</text>
+<line x1="1369.1791044776119" y1="240" x2="1369.1791044776119" y2="700" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="1369.1791044776119" y="725" class="axis" text-anchor="middle">8000</text>
+<line x1="1514.7014925373135" y1="240" x2="1514.7014925373135" y2="700" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="1514.7014925373135" y="725" class="axis" text-anchor="middle">9000</text>
+<line x1="1660.223880597015" y1="240" x2="1660.223880597015" y2="700" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="1660.223880597015" y="725" class="axis" text-anchor="middle">10000</text>
+<line x1="1805.7462686567164" y1="240" x2="1805.7462686567164" y2="700" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="1805.7462686567164" y="725" class="axis" text-anchor="middle">11000</text>
+<line x1="1951.268656716418" y1="240" x2="1951.268656716418" y2="700" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="1951.268656716418" y="725" class="axis" text-anchor="middle">12000</text>
+<line x1="2096.7910447761196" y1="240" x2="2096.7910447761196" y2="700" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="2096.7910447761196" y="725" class="axis" text-anchor="middle">13000</text>
+<text x="30" y="288" class="lane" >stream 61 · 主计算</text>
+<rect x="205" y="260" width="1950" height="44" rx="4" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="30" y="408" class="lane" >stream 51 · DSA 辅流</text>
+<rect x="205" y="380" width="1950" height="44" rx="4" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="30" y="528" class="lane" >stream 27 · AI_CPU</text>
+<rect x="205" y="500" width="1950" height="44" rx="4" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="30" y="648" class="lane" >通信 · stream 未提供</text>
+<rect x="205" y="620" width="1950" height="44" rx="4" fill="#ffffff" stroke="#e2e8f0"/>
+<g clip-path="url(#clip-full)">
+<path d="M346.6494552238806,282 L346.65265671641794,282" fill="none" stroke="#64748b" stroke-width="1.7" stroke-opacity=".9" ><title>A 输入与 HC 前处理: 246687 → 246688; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M356.54075746268654,282 L356.54395895522384,282" fill="none" stroke="#64748b" stroke-width="1.7" stroke-opacity=".9" ><title>A 输入与 HC 前处理: 246688 → 246689; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M401.3543768656716,282 L401.3575783582089,282" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-opacity=".9" ><title>B 主 Q: 246690 → 246691; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M415.5848656716418,282 L415.595197761194,282" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-opacity=".9" ><title>B 主 Q: 246691 → 246696; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M418.32257835820894,282 L418.32577985074624,282" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-opacity=".9" ><title>B 主 Q: 246696 → 246697; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M419.90862686567164,282 L424.9393358208955,282" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-opacity=".9" ><title>B 主 Q: 246697 → 246704; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M481.9752350746269,282 L481.99255223880596,282" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-opacity=".9" ><title>B 主 Q: 246704 → 246711; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M548.2304141791044,282 L548.2336156716417,282" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-opacity=".9" ><title>B 主 Q: 246711 → 246712; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M401.3543768656716,282 V351 H415.6870223880597 V402" fill="none" stroke="#0891b2" stroke-width="2.4" stroke-opacity=".9" marker-end="url(#arrow-C)"><title>C 近期 SWA KV: 246690 → 246694; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M424.8243731343283,402 L424.8416902985075,402" fill="none" stroke="#0891b2" stroke-width="1.7" stroke-opacity=".9" ><title>C 近期 SWA KV: 246694 → 246701; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M426.4185708955224,402 L426.4217723880597,402" fill="none" stroke="#0891b2" stroke-width="1.7" stroke-opacity=".9" ><title>C 近期 SWA KV: 246701 → 246702; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M428.2904253731343,402 L428.2936268656716,402" fill="none" stroke="#0891b2" stroke-width="1.7" stroke-opacity=".9" ><title>C 近期 SWA KV: 246702 → 246703; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M617.8008843283583,402 V333 H815.2308171641791 V282" fill="none" stroke="#b45309" stroke-width="2.4" stroke-opacity=".9" marker-end="url(#arrow-D)"><title>D 主 C4 压缩 KV: 246709 → 246740; 同子流程关联，不表示填满两者间隔</title></path>
+<text x="716.5158507462687" y="326" class="linklabel" text-anchor="middle" fill="#b45309">D：主压缩KV → 主cache epilog</text>
+<path d="M661.080697761194,282 L661.0838992537313,282" fill="none" stroke="#db2777" stroke-width="1.7" stroke-opacity=".9" ><title>E Indexer K: 246717 → 246718; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M661.6463432835822,282 L661.6495447761195,282" fill="none" stroke="#db2777" stroke-width="1.7" stroke-opacity=".9" ><title>E Indexer K: 246718 → 246719; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M662.1646940298508,282 V342 H662.2910074626866 V402" fill="none" stroke="#db2777" stroke-width="2.4" stroke-opacity=".9" marker-end="url(#arrow-E)"><title>E Indexer K: 246719 → 246722; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M637.2468955223881,282 H643.4789281716418 V238 H655.9429934701492 V282 H662.1750261194029" fill="none" stroke="#7c3aed" stroke-width="1.7" stroke-opacity=".9" marker-end="url(#arrow-F)"><title>F Indexer Q: 246716 → 246723; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M689.967182835821,282 L689.9773694029851,282" fill="none" stroke="#7c3aed" stroke-width="1.7" stroke-opacity=".9" ><title>F Indexer Q: 246723 → 246726; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M718.2223917910449,282 L718.2397089552239,282" fill="none" stroke="#7c3aed" stroke-width="1.7" stroke-opacity=".9" ><title>F Indexer Q: 246726 → 246730; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M741.820302238806,282 L741.8304888059702,282" fill="none" stroke="#7c3aed" stroke-width="1.7" stroke-opacity=".9" ><title>F Indexer Q: 246730 → 246733; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M778.9683843283582,282 L778.9857014925374,282" fill="none" stroke="#7c3aed" stroke-width="1.7" stroke-opacity=".9" ><title>F Indexer Q: 246733 → 246739; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M810.4821305970149,402 V333 H816.7940186567164 V282" fill="none" stroke="#4d7c0f" stroke-width="2.4" stroke-opacity=".9" marker-end="url(#arrow-G)"><title>G head 权重与 TopK: 246737 → 246742; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M817.404921641791,282 L817.4081231343284,282" fill="none" stroke="#4d7c0f" stroke-width="1.7" stroke-opacity=".9" ><title>G head 权重与 TopK: 246742 → 246743; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M817.9427723880597,282 L817.945973880597,282" fill="none" stroke="#4d7c0f" stroke-width="1.7" stroke-opacity=".9" ><title>G head 权重与 TopK: 246743 → 246744; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M934.7397686567165,282 L934.7429701492538,282" fill="none" stroke="#dc2626" stroke-width="1.7" stroke-opacity=".9" ><title>H 核心稀疏 attention: 246748 → 246749; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M935.179973880597,282 L935.1831753731343,282" fill="none" stroke="#dc2626" stroke-width="1.7" stroke-opacity=".9" ><title>H 核心稀疏 attention: 246749 → 246750; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M1572.040078358209,282 L1572.043279850746,282" fill="none" stroke="#059669" stroke-width="1.7" stroke-opacity=".9" ><title>I 输出投影与 HC 写回: 246751 → 246752; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M1572.8624253731343,282 L1572.8656268656716,282" fill="none" stroke="#059669" stroke-width="1.7" stroke-opacity=".9" ><title>I 输出投影与 HC 写回: 246752 → 246753; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M1588.4046529850748,282 L1588.407854477612,282" fill="none" stroke="#059669" stroke-width="1.7" stroke-opacity=".9" ><title>I 输出投影与 HC 写回: 246753 → 246754; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M1636.2525597014924,282 L1636.2557611940297,282" fill="none" stroke="#059669" stroke-width="1.7" stroke-opacity=".9" ><title>I 输出投影与 HC 写回: 246754 → 246755; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M1696.6855335820896,282 L1696.6887350746267,282" fill="none" stroke="#059669" stroke-width="1.7" stroke-opacity=".9" ><title>I 输出投影与 HC 写回: 246755 → 246756; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M1706.1316828358206,282 L1706.1348843283583,282" fill="none" stroke="#059669" stroke-width="1.7" stroke-opacity=".9" ><title>I 输出投影与 HC 写回: 246756 → 246757; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M1760.388395522388,282 L1760.3915970149253,282" fill="none" stroke="#059669" stroke-width="1.7" stroke-opacity=".9" ><title>I 输出投影与 HC 写回: 246757 → 246758; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M1771.93225,282 V471 H1772.0275671641791 V642" fill="none" stroke="#059669" stroke-width="2.4" stroke-opacity=".9" marker-end="url(#arrow-I)"><title>I 输出投影与 HC 写回: 246758 → N/A; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M2004.8574216417912,642 V471 H2004.9879552238806 V282" fill="none" stroke="#059669" stroke-width="2.4" stroke-opacity=".9" marker-end="url(#arrow-I)"><title>I 输出投影与 HC 写回: N/A → 246767; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M2014.8804216417911,282 L2014.8836231343282,282" fill="none" stroke="#059669" stroke-width="1.7" stroke-opacity=".9" ><title>I 输出投影与 HC 写回: 246767 → 246768; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M2085.647667910448,282 L2085.6508694029853,282" fill="none" stroke="#059669" stroke-width="1.7" stroke-opacity=".9" ><title>I 输出投影与 HC 写回: 246768 → 246769; 同子流程关联，不表示填满两者间隔</title></path>
+<g data-task="246687" data-stream="61" data-flows="A" data-start="0.000" data-duration="973.386"><title>246687 | A | HcPre | stream 61 | 0.000–973.386 μs | Duration 973.386 μs | HcPre</title><rect x="205.0000" y="261" width="141.6495" height="42" rx="3.000" fill="#64748b" stroke="white" stroke-width=".5"/>
+<text x="275.82472761194026" y="278" class="bar" text-anchor="middle">HcPre</text>
+<text x="275.82472761194026" y="294" class="id" text-anchor="middle">A · 246687</text>
+</g>
+<g data-task="246688" data-stream="61" data-flows="A" data-start="973.408" data-duration="67.949"><title>246688 | A | RmsNorm | stream 61 | 973.408–1041.357 μs | Duration 67.949 μs | 输入 RmsNorm</title><rect x="346.6527" y="261" width="9.8881" height="42" rx="2.472" fill="#64748b" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246689" data-stream="61" data-flows="A" data-start="1041.379" data-duration="165.528"><title>246689 | A | ZerosLike | stream 61 | 1041.379–1206.907 μs | Duration 165.528 μs | ZerosLike</title><rect x="356.5440" y="261" width="24.0880" height="42" rx="3.000" fill="#64748b" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246690" data-stream="61" data-flows="B,C" data-start="1206.929" data-duration="142.378"><title>246690 | B/C | DynamicMxQuant | stream 61 | 1206.929–1349.307 μs | Duration 142.378 μs | hidden DynamicMxQuant</title><rect x="380.6352" y="261" width="20.7192" height="42" rx="3.000" fill="url(#shared-bc)" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246691" data-stream="61" data-flows="B" data-start="1349.329" data-duration="97.767"><title>246691 | B | QuantBatchMatmulV3 | stream 61 | 1349.329–1447.096 μs | Duration 97.767 μs | wq_a QuantBatchMatmulV3</title><rect x="401.3576" y="261" width="14.2273" height="42" rx="3.000" fill="#2563eb" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246696" data-stream="61" data-flows="B" data-start="1447.167" data-duration="18.742"><title>246696 | B | RmsNorm | stream 61 | 1447.167–1465.909 μs | Duration 18.742 μs | q_norm RmsNorm</title><rect x="415.5952" y="261" width="2.7274" height="42" rx="0.682" fill="#2563eb" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246694" data-stream="51" data-flows="C" data-start="1447.798" data-duration="62.79"><title>246694 | C | QuantBatchMatmulV3 | stream 51 | 1447.798–1510.588 μs | Duration 62.79 μs | wkv QuantBatchMatmulV3</title><rect x="415.6870" y="381" width="9.1374" height="42" rx="2.284" fill="#0891b2" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246697" data-stream="61" data-flows="B" data-start="1465.931" data-duration="10.877"><title>246697 | B | DynamicMxQuant | stream 61 | 1465.931–1476.808 μs | Duration 10.877 μs | Q latent DynamicMxQuant</title><rect x="418.3258" y="261" width="1.5828" height="42" rx="0.396" fill="#2563eb" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246701" data-stream="51" data-flows="C" data-start="1510.707" data-duration="10.836"><title>246701 | C | RmsNorm | stream 51 | 1510.707–1521.543 μs | Duration 10.836 μs | KV RmsNorm</title><rect x="424.8417" y="381" width="1.5769" height="42" rx="0.394" fill="#0891b2" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246704" data-stream="61" data-flows="B" data-start="1511.378" data-duration="391.939"><title>246704 | B | QuantBatchMatmulV3 | stream 61 | 1511.378–1903.317 μs | Duration 391.939 μs | wq_b QuantBatchMatmulV3</title><rect x="424.9393" y="261" width="57.0359" height="42" rx="3.000" fill="#2563eb" stroke="white" stroke-width=".5"/>
+<text x="453.4572854477612" y="287" class="id" text-anchor="middle">246704</text>
+</g>
+<g data-task="246702" data-stream="51" data-flows="C" data-start="1521.565" data-duration="12.841"><title>246702 | C | InplacePartialRotaryMul | stream 51 | 1521.565–1534.406 μs | Duration 12.841 μs | KV 部分 RoPE</title><rect x="426.4218" y="381" width="1.8687" height="42" rx="0.467" fill="#0891b2" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246703" data-stream="51" data-flows="C" data-start="1534.428" data-duration="24.68"><title>246703 | C | KvCompressEpilog | stream 51 | 1534.428–1559.108 μs | Duration 24.68 μs | SWA KvCompressEpilog</title><rect x="428.2936" y="381" width="3.5915" height="42" rx="0.898" fill="#0891b2" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246711" data-stream="61" data-flows="B" data-start="1903.436" data-duration="455.173"><title>246711 | B | RmsNorm | stream 61 | 1903.436–2358.609 μs | Duration 455.173 μs | Q head RmsNorm</title><rect x="481.9926" y="261" width="66.2379" height="42" rx="3.000" fill="#2563eb" stroke="white" stroke-width=".5"/>
+<text x="515.1114832089552" y="287" class="id" text-anchor="middle">246711</text>
+</g>
+<g data-task="246709" data-stream="51" data-flows="D" data-start="1904.023" data-duration="932.66"><title>246709 | D | Compressor | stream 51 | 1904.023–2836.683 μs | Duration 932.66 μs | 主 Compressor</title><rect x="482.0780" y="381" width="135.7229" height="42" rx="3.000" fill="#b45309" stroke="white" stroke-width=".5"/>
+<text x="549.9394291044777" y="398" class="bar" text-anchor="middle">Compressor</text>
+<text x="549.9394291044777" y="414" class="id" text-anchor="middle">D · 246709</text>
+</g>
+<g data-task="246712" data-stream="61" data-flows="B" data-start="2358.631" data-duration="585.736"><title>246712 | B | InplacePartialRotaryMul | stream 61 | 2358.631–2944.367 μs | Duration 585.736 μs | Q 部分 RoPE</title><rect x="548.2336" y="261" width="85.2377" height="42" rx="3.000" fill="#2563eb" stroke="white" stroke-width=".5"/>
+<text x="590.8524664179104" y="287" class="id" text-anchor="middle">246712</text>
+</g>
+<g data-task="249605" data-stream="27" data-flows="" data-start="2429.338" data-duration="60.438"><title>249605 | 框架/启动 | HcclLaunchAicpuKernel | stream 27 | 2429.338–2489.776 μs | Duration 60.438 μs | HcclLaunchAicpuKernel</title><rect x="558.5231" y="501" width="8.7951" height="42" rx="2.199" fill="#475569" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246713" data-stream="61" data-flows="" data-start="2944.389" data-duration="0.832"><title>246713 | 框架/启动 | sk_scope_kernel_begin_dav_3510 | stream 61 | 2944.389–2945.221 μs | Duration 0.832 μs | sk_scope_begin</title><rect x="633.4745" y="261" width="0.1211" height="42" rx="0.030" fill="#cbd5e1" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246714" data-stream="61" data-flows="" data-start="2945.243" data-duration="0.578"><title>246714 | 框架/启动 | sk_placeholder_kernel_dav_3510 | stream 61 | 2945.243–2945.821 μs | Duration 0.578 μs | sk_placeholder</title><rect x="633.5988" y="261" width="0.0841" height="42" rx="0.021" fill="#cbd5e1" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246715" data-stream="61" data-flows="" data-start="2945.843" data-duration="0.566"><title>246715 | 框架/启动 | sk_placeholder_kernel_dav_3510 | stream 61 | 2945.843–2946.409 μs | Duration 0.566 μs | sk_placeholder</title><rect x="633.6861" y="261" width="0.0824" height="42" rx="0.021" fill="#cbd5e1" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246716" data-stream="61" data-flows="F" data-start="2946.431" data-duration="23.881"><title>246716 | F | DynamicMxQuant | stream 61 | 2946.431–2970.312 μs | Duration 23.881 μs | Indexer latent DynamicMxQuant</title><rect x="633.7717" y="261" width="3.4752" height="42" rx="0.869" fill="#7c3aed" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246717" data-stream="61" data-flows="E" data-start="2970.334" data-duration="163.759"><title>246717 | E | Compressor | stream 61 | 2970.334–3134.093 μs | Duration 163.759 μs | Indexer Compressor</title><rect x="637.2501" y="261" width="23.8306" height="42" rx="3.000" fill="#db2777" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246718" data-stream="61" data-flows="E" data-start="3134.115" data-duration="3.865"><title>246718 | E | MatMulV3 | stream 61 | 3134.115–3137.980 μs | Duration 3.865 μs | K Hadamard MatMulV3</title><rect x="661.0839" y="261" width="0.5624" height="42" rx="0.141" fill="#db2777" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246719" data-stream="61" data-flows="E" data-start="3138.002" data-duration="3.54"><title>246719 | E | Muls | stream 61 | 3138.002–3141.542 μs | Duration 3.54 μs | K Hadamard Muls</title><rect x="661.6495" y="261" width="0.5151" height="42" rx="0.129" fill="#db2777" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246723" data-stream="61" data-flows="F" data-start="3141.613" data-duration="190.982"><title>246723 | F | QuantBatchMatmulV3 | stream 61 | 3141.613–3332.595 μs | Duration 190.982 μs | Indexer Q QuantBatchMatmulV3</title><rect x="662.1750" y="261" width="27.7922" height="42" rx="3.000" fill="#7c3aed" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246722" data-stream="51" data-flows="E" data-start="3142.410" data-duration="11.348"><title>246722 | E | IndexerCompressEpilogV2 | stream 51 | 3142.410–3153.758 μs | Duration 11.348 μs | IndexerCompressEpilogV2</title><rect x="662.2910" y="381" width="1.6514" height="42" rx="0.413" fill="#db2777" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246726" data-stream="61" data-flows="F" data-start="3332.665" data-duration="194.094"><title>246726 | F | InplacePartialRotaryMul | stream 61 | 3332.665–3526.759 μs | Duration 194.094 μs | Indexer Q 部分 RoPE</title><rect x="689.9774" y="261" width="28.2450" height="42" rx="3.000" fill="#7c3aed" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246730" data-stream="61" data-flows="F" data-start="3526.878" data-duration="162.041"><title>246730 | F | MatMulV3 | stream 61 | 3526.878–3688.919 μs | Duration 162.041 μs | Q Hadamard MatMulV3</title><rect x="718.2397" y="261" width="23.5806" height="42" rx="3.000" fill="#7c3aed" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246733" data-stream="61" data-flows="F" data-start="3688.989" data-duration="255.204"><title>246733 | F | Muls | stream 61 | 3688.989–3944.193 μs | Duration 255.204 μs | Q Hadamard Muls</title><rect x="741.8305" y="261" width="37.1379" height="42" rx="3.000" fill="#7c3aed" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246739" data-stream="61" data-flows="F" data-start="3944.312" data-duration="249.047"><title>246739 | F | DynamicQuantV2 | stream 61 | 3944.312–4193.359 μs | Duration 249.047 μs | Indexer Q DynamicQuantV2</title><rect x="778.9857" y="261" width="36.2419" height="42" rx="3.000" fill="#7c3aed" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246737" data-stream="51" data-flows="G" data-start="3944.930" data-duration="215.819"><title>246737 | G | MatMulV3 | stream 51 | 3944.930–4160.749 μs | Duration 215.819 μs | head 权重 MatMulV3</title><rect x="779.0756" y="381" width="31.4065" height="42" rx="3.000" fill="#4d7c0f" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246740" data-stream="61" data-flows="D" data-start="4193.381" data-duration="10.672"><title>246740 | D | KvCompressEpilog | stream 61 | 4193.381–4204.053 μs | Duration 10.672 μs | 压缩 KV KvCompressEpilog</title><rect x="815.2308" y="261" width="1.5530" height="42" rx="0.388" fill="#b45309" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246742" data-stream="61" data-flows="G" data-start="4204.123" data-duration="4.198"><title>246742 | G | Muls | stream 61 | 4204.123–4208.321 μs | Duration 4.198 μs | head 权重 Muls</title><rect x="816.7940" y="261" width="0.6109" height="42" rx="0.153" fill="#4d7c0f" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246743" data-stream="61" data-flows="G" data-start="4208.343" data-duration="3.674"><title>246743 | G | Cast | stream 61 | 4208.343–4212.017 μs | Duration 3.674 μs | head 权重 Cast</title><rect x="817.4081" y="261" width="0.5346" height="42" rx="0.134" fill="#4d7c0f" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246744" data-stream="61" data-flows="G" data-start="4212.039" data-duration="798.117"><title>246744 | G | VllmAscendQuantLightningIndexerV2 | stream 61 | 4212.039–5010.156 μs | Duration 798.117 μs | QuantLightningIndexerV2</title><rect x="817.9460" y="261" width="116.1439" height="42" rx="3.000" fill="#4d7c0f" stroke="white" stroke-width=".5"/>
+<text x="876.0179197761195" y="287" class="id" text-anchor="middle">246744</text>
+</g>
+<g data-task="246745" data-stream="61" data-flows="" data-start="5010.178" data-duration="0.793"><title>246745 | 框架/启动 | sk_placeholder_kernel_dav_3510 | stream 61 | 5010.178–5010.971 μs | Duration 0.793 μs | sk_placeholder</title><rect x="934.0931" y="261" width="0.1154" height="42" rx="0.029" fill="#cbd5e1" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246746" data-stream="61" data-flows="" data-start="5010.993" data-duration="0.418"><title>246746 | 框架/启动 | sk_placeholder_kernel_dav_3510 | stream 61 | 5010.993–5011.411 μs | Duration 0.418 μs | sk_placeholder</title><rect x="934.2117" y="261" width="0.0608" height="42" rx="0.015" fill="#cbd5e1" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246747" data-stream="61" data-flows="" data-start="5011.433" data-duration="0.63"><title>246747 | 框架/启动 | sk_scope_kernel_end_dav_3510 | stream 61 | 5011.433–5012.063 μs | Duration 0.63 μs | sk_scope_end</title><rect x="934.2757" y="261" width="0.0917" height="42" rx="0.023" fill="#cbd5e1" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246748" data-stream="61" data-flows="H" data-start="5012.085" data-duration="2.537"><title>246748 | H | FloorDiv | stream 61 | 5012.085–5014.622 μs | Duration 2.537 μs | FloorDiv</title><rect x="934.3706" y="261" width="0.3692" height="42" rx="0.092" fill="#dc2626" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246749" data-stream="61" data-flows="H" data-start="5014.644" data-duration="3.003"><title>246749 | H | FloorMod | stream 61 | 5014.644–5017.647 μs | Duration 3.003 μs | FloorMod</title><rect x="934.7430" y="261" width="0.4370" height="42" rx="0.109" fill="#dc2626" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246750" data-stream="61" data-flows="H" data-start="5017.669" data-duration="3942.904"><title>246750 | H | MixedQuantSparseFlashMla | stream 61 | 5017.669–8960.573 μs | Duration 3942.904 μs | MixedQuantSparseFlashMla</title><rect x="935.1832" y="261" width="573.7808" height="42" rx="3.000" fill="#dc2626" stroke="white" stroke-width=".5"/>
+<text x="1222.073578358209" y="278" class="bar" text-anchor="middle">MixedQuantSparseFlashMla</text>
+<text x="1222.073578358209" y="294" class="id" text-anchor="middle">H · 246750</text>
+</g>
+<g data-task="246751" data-stream="61" data-flows="I" data-start="8960.595" data-duration="433.424"><title>246751 | I | TensorMove | stream 61 | 8960.595–9394.019 μs | Duration 433.424 μs | attention 输出 TensorMove</title><rect x="1508.9672" y="261" width="63.0729" height="42" rx="3.000" fill="#059669" stroke="white" stroke-width=".5"/>
+<text x="1540.503630597015" y="287" class="id" text-anchor="middle">246751</text>
+</g>
+<g data-task="246752" data-stream="61" data-flows="I" data-start="9394.041" data-duration="5.629"><title>246752 | I | Neg | stream 61 | 9394.041–9399.670 μs | Duration 5.629 μs | Neg</title><rect x="1572.0433" y="261" width="0.8191" height="42" rx="0.205" fill="#059669" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246753" data-stream="61" data-flows="I" data-start="9399.692" data-duration="106.781"><title>246753 | I | InplacePartialRotaryMul | stream 61 | 9399.692–9506.473 μs | Duration 106.781 μs | 输出逆 RoPE</title><rect x="1572.8656" y="261" width="15.5390" height="42" rx="3.000" fill="#059669" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246754" data-stream="61" data-flows="I" data-start="9506.495" data-duration="328.779"><title>246754 | I | DynamicMxQuant | stream 61 | 9506.495–9835.274 μs | Duration 328.779 μs | wo_a 输入 DynamicMxQuant</title><rect x="1588.4079" y="261" width="47.8447" height="42" rx="3.000" fill="#059669" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246755" data-stream="61" data-flows="I" data-start="9835.296" data-duration="415.261"><title>246755 | I | TransposeQuantBatchMatMul | stream 61 | 9835.296–10250.557 μs | Duration 415.261 μs | wo_a TransposeQuantBatchMatMul</title><rect x="1636.2558" y="261" width="60.4298" height="42" rx="3.000" fill="#059669" stroke="white" stroke-width=".5"/>
+<text x="1666.4706473880597" y="287" class="id" text-anchor="middle">246755</text>
+</g>
+<g data-task="246756" data-stream="61" data-flows="I" data-start="10250.579" data-duration="64.89"><title>246756 | I | DynamicMxQuant | stream 61 | 10250.579–10315.469 μs | Duration 64.89 μs | wo_b 输入 DynamicMxQuant</title><rect x="1696.6887" y="261" width="9.4429" height="42" rx="2.361" fill="#059669" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246757" data-stream="61" data-flows="I" data-start="10315.491" data-duration="372.819"><title>246757 | I | QuantBatchMatmulV3 | stream 61 | 10315.491–10688.310 μs | Duration 372.819 μs | wo_b QuantBatchMatmulV3</title><rect x="1706.1349" y="261" width="54.2535" height="42" rx="3.000" fill="#059669" stroke="white" stroke-width=".5"/>
+<text x="1733.2616399253732" y="287" class="id" text-anchor="middle">246757</text>
+</g>
+<g data-task="246758" data-stream="61" data-flows="I" data-start="10688.332" data-duration="79.305"><title>246758 | I | TensorMove | stream 61 | 10688.332–10767.637 μs | Duration 79.305 μs | 归约前 TensorMove</title><rect x="1760.3916" y="261" width="11.5407" height="42" rx="2.885" fill="#059669" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="249658" data-stream="27" data-flows="" data-start="10747.926" data-duration="78.473"><title>249658 | 框架/启动 | HcclLaunchAicpuKernel | stream 27 | 10747.926–10826.399 μs | Duration 78.473 μs | HcclLaunchAicpuKernel</title><rect x="1769.0639" y="501" width="11.4196" height="42" rx="2.855" fill="#475569" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="N/A" data-stream="N/A" data-flows="I" data-start="10768.292" data-duration="1599.959"><title>Task N/A | I | hcom_allReduce_AicpuKernel | stream N/A | 10768.292–12368.251 μs | Duration 1599.959 μs | hcom_allReduce_AicpuKernel</title><rect x="1772.0276" y="621" width="232.8299" height="42" rx="3.000" fill="#059669" stroke="white" stroke-width=".5"/>
+<text x="1888.4424944029852" y="638" class="bar" text-anchor="middle">AllReduce</text>
+<text x="1888.4424944029852" y="654" class="id" text-anchor="middle">I · Task N/A</text>
+</g>
+<g data-task="246767" data-stream="61" data-flows="I" data-start="12369.148" data-duration="67.979"><title>246767 | I | TensorMove | stream 61 | 12369.148–12437.127 μs | Duration 67.979 μs | 归约后 TensorMove</title><rect x="2004.9880" y="261" width="9.8925" height="42" rx="2.473" fill="#059669" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246768" data-stream="61" data-flows="I" data-start="12437.149" data-duration="486.276"><title>246768 | I | HcPost | stream 61 | 12437.149–12923.425 μs | Duration 486.276 μs | HcPost</title><rect x="2014.8836" y="261" width="70.7640" height="42" rx="3.000" fill="#059669" stroke="white" stroke-width=".5"/>
+<text x="2050.2656455223882" y="278" class="bar" text-anchor="middle">HcPost</text>
+<text x="2050.2656455223882" y="294" class="id" text-anchor="middle">I · 246768</text>
+</g>
+<g data-task="246769" data-stream="61" data-flows="I" data-start="12923.447" data-duration="426.965"><title>246769 | I | TensorMove | stream 61 | 12923.447–13350.412 μs | Duration 426.965 μs | Post 后 TensorMove</title><rect x="2085.6509" y="261" width="62.1330" height="42" rx="3.000" fill="#059669" stroke="white" stroke-width=".5"/>
+<text x="2116.7173526119404" y="287" class="id" text-anchor="middle">246769</text>
+</g>
+</g>
+<line x1="205" y1="700" x2="2155" y2="700" stroke="#94a3b8" />
+<text x="2192" y="725" class="axis" text-anchor="end">μs</text>
+<text x="30" y="786" class="panel" >局部放大｜1200～4250 μs：观察 B/C、D、E/F、G 的跨流连接</text>
+<defs><clipPath id="clip-zoom"><rect x="204" y="820" width="1952" height="391"/></clipPath></defs>
+<line x1="205" y1="820" x2="205" y2="1210" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="205" y="1235" class="axis" text-anchor="middle">1200</text>
+<line x1="396.8032786885246" y1="820" x2="396.8032786885246" y2="1210" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="396.8032786885246" y="1235" class="axis" text-anchor="middle">1500</text>
+<line x1="588.6065573770492" y1="820" x2="588.6065573770492" y2="1210" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="588.6065573770492" y="1235" class="axis" text-anchor="middle">1800</text>
+<line x1="780.4098360655738" y1="820" x2="780.4098360655738" y2="1210" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="780.4098360655738" y="1235" class="axis" text-anchor="middle">2100</text>
+<line x1="972.2131147540983" y1="820" x2="972.2131147540983" y2="1210" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="972.2131147540983" y="1235" class="axis" text-anchor="middle">2400</text>
+<line x1="1164.016393442623" y1="820" x2="1164.016393442623" y2="1210" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="1164.016393442623" y="1235" class="axis" text-anchor="middle">2700</text>
+<line x1="1355.8196721311476" y1="820" x2="1355.8196721311476" y2="1210" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="1355.8196721311476" y="1235" class="axis" text-anchor="middle">3000</text>
+<line x1="1547.622950819672" y1="820" x2="1547.622950819672" y2="1210" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="1547.622950819672" y="1235" class="axis" text-anchor="middle">3300</text>
+<line x1="1739.4262295081967" y1="820" x2="1739.4262295081967" y2="1210" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="1739.4262295081967" y="1235" class="axis" text-anchor="middle">3600</text>
+<line x1="1931.2295081967213" y1="820" x2="1931.2295081967213" y2="1210" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="1931.2295081967213" y="1235" class="axis" text-anchor="middle">3900</text>
+<line x1="2123.032786885246" y1="820" x2="2123.032786885246" y2="1210" stroke="#e2e8f0" stroke-dasharray="3 5"/>
+<text x="2123.032786885246" y="1235" class="axis" text-anchor="middle">4200</text>
+<text x="30" y="868" class="lane" >stream 61 · 主计算</text>
+<rect x="205" y="840" width="1950" height="44" rx="4" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="30" y="1008" class="lane" >stream 51 · DSA 辅流</text>
+<rect x="205" y="980" width="1950" height="44" rx="4" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="30" y="1148" class="lane" >stream 27 · AI_CPU</text>
+<rect x="205" y="1120" width="1950" height="44" rx="4" fill="#ffffff" stroke="#e2e8f0"/>
+<g clip-path="url(#clip-zoom)">
+<path d="M300.4585737704918,862 L300.4726393442623,862" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-opacity=".9" ><title>B 主 Q: 246690 → 246691; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M362.97940983606554,862 L363.02480327868847,862" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-opacity=".9" ><title>B 主 Q: 246691 → 246696; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M375.007393442623,862 L375.02145901639346,862" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-opacity=".9" ><title>B 主 Q: 246696 → 246697; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M381.9756065573771,862 H387.5011393442623 V824 H398.55220491803277 V862 H404.077737704918" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-opacity=".9" marker-end="url(#arrow-B)"><title>B 主 Q: 246697 → 246704; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M654.6616885245901,862 L654.7377704918032,862" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-opacity=".9" ><title>B 主 Q: 246704 → 246711; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M945.7500163934426,862 L945.764081967213,862" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-opacity=".9" ><title>B 主 Q: 246711 → 246712; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M300.4585737704918,862 V941 H363.42822950819675 V1002" fill="none" stroke="#0891b2" stroke-width="2.4" stroke-opacity=".9" marker-end="url(#arrow-C)"><title>C 近期 SWA KV: 246690 → 246694; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M403.5726557377049,1002 L403.64873770491806,1002" fill="none" stroke="#0891b2" stroke-width="1.7" stroke-opacity=".9" ><title>C 近期 SWA KV: 246694 → 246701; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M410.57667213114746,1002 L410.59073770491807,1002" fill="none" stroke="#0891b2" stroke-width="1.7" stroke-opacity=".9" ><title>C 近期 SWA KV: 246701 → 246702; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M418.80055737704913,1002 L418.81462295081974,1002" fill="none" stroke="#0891b2" stroke-width="1.7" stroke-opacity=".9" ><title>C 近期 SWA KV: 246702 → 246703; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M1251.4038852459016,1002 V923 H2118.8009672131147 V862" fill="none" stroke="#b45309" stroke-width="2.4" stroke-opacity=".9" marker-end="url(#arrow-D)"><title>D 主 C4 压缩 KV: 246709 → 246740; 同子流程关联，不表示填满两者间隔</title></path>
+<text x="1685.1024262295082" y="916" class="linklabel" text-anchor="middle" fill="#b45309">D：主压缩KV → 主cache epilog</text>
+<path d="M1441.5512622950819,862 L1441.5653278688524,862" fill="none" stroke="#db2777" stroke-width="1.7" stroke-opacity=".9" ><title>E Indexer K: 246717 → 246718; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M1444.036393442623,862 L1444.0504590163935,862" fill="none" stroke="#db2777" stroke-width="1.7" stroke-opacity=".9" ><title>E Indexer K: 246718 → 246719; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M1446.313737704918,862 V932 H1446.86868852459 V1002" fill="none" stroke="#db2777" stroke-width="2.4" stroke-opacity=".9" marker-end="url(#arrow-E)"><title>E Indexer K: 246719 → 246722; 同子流程关联，不表示填满两者间隔</title></path>
+<text x="1458.86868852459" y="925" class="linklabel" fill="#db2777">E：K写cache</text>
+<path d="M1336.838819672131,862 H1346.838819672131 V818 H1436.359131147541 V862 H1446.359131147541" fill="none" stroke="#7c3aed" stroke-width="1.7" stroke-opacity=".9" marker-end="url(#arrow-F)"><title>F Indexer Q: 246716 → 246723; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M1568.46237704918,862 L1568.5071311475408,862" fill="none" stroke="#7c3aed" stroke-width="1.7" stroke-opacity=".9" ><title>F Indexer Q: 246723 → 246726; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M1692.6000163934427,862 L1692.6760983606557,862" fill="none" stroke="#7c3aed" stroke-width="1.7" stroke-opacity=".9" ><title>F Indexer Q: 246726 → 246730; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M1796.276081967213,862 L1796.3208360655738,862" fill="none" stroke="#7c3aed" stroke-width="1.7" stroke-opacity=".9" ><title>F Indexer Q: 246730 → 246733; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M1959.484049180328,862 L1959.560131147541,862" fill="none" stroke="#7c3aed" stroke-width="1.7" stroke-opacity=".9" ><title>F Indexer Q: 246733 → 246739; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M2097.9378852459013,1002 V923 H2125.6688032786883 V862" fill="none" stroke="#4d7c0f" stroke-width="2.4" stroke-opacity=".9" marker-end="url(#arrow-G)"><title>G head 权重与 TopK: 246737 → 246742; 同子流程关联，不表示填满两者间隔</title></path>
+<text x="2111.8033442622946" y="915" class="linklabel" text-anchor="middle" fill="#4d7c0f">G</text>
+<path d="M2128.3527704918033,862 L2128.366836065574,862" fill="none" stroke="#4d7c0f" stroke-width="1.7" stroke-opacity=".9" ><title>G head 权重与 TopK: 246742 → 246743; 同子流程关联，不表示填满两者间隔</title></path>
+<path d="M2130.7157868852455,862 L2130.729852459016,862" fill="none" stroke="#4d7c0f" stroke-width="1.7" stroke-opacity=".9" ><title>G head 权重与 TopK: 246743 → 246744; 同子流程关联，不表示填满两者间隔</title></path>
+<g data-task="246689" data-stream="61" data-flows="A" data-start="1041.379" data-duration="165.528"><title>246689 | A | ZerosLike | stream 61 | 1041.379–1206.907 μs | Duration 165.528 μs | ZerosLike</title><rect x="205.0000" y="841" width="4.4160" height="42" rx="1.104" fill="#64748b" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246690" data-stream="61" data-flows="B,C" data-start="1206.929" data-duration="142.378"><title>246690 | B/C | DynamicMxQuant | stream 61 | 1206.929–1349.307 μs | Duration 142.378 μs | hidden DynamicMxQuant</title><rect x="209.4300" y="841" width="91.0286" height="42" rx="3.000" fill="url(#shared-bc)" stroke="white" stroke-width=".5"/>
+<text x="254.94429508196725" y="867" class="id" text-anchor="middle">246690</text>
+</g>
+<g data-task="246691" data-stream="61" data-flows="B" data-start="1349.329" data-duration="97.767"><title>246691 | B | QuantBatchMatmulV3 | stream 61 | 1349.329–1447.096 μs | Duration 97.767 μs | wq_a QuantBatchMatmulV3</title><rect x="300.4726" y="841" width="62.5068" height="42" rx="3.000" fill="#2563eb" stroke="white" stroke-width=".5"/>
+<text x="331.7260245901639" y="867" class="id" text-anchor="middle">246691</text>
+</g>
+<g data-task="246696" data-stream="61" data-flows="B" data-start="1447.167" data-duration="18.742"><title>246696 | B | RmsNorm | stream 61 | 1447.167–1465.909 μs | Duration 18.742 μs | q_norm RmsNorm</title><rect x="363.0248" y="841" width="11.9826" height="42" rx="2.996" fill="#2563eb" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246694" data-stream="51" data-flows="C" data-start="1447.798" data-duration="62.79"><title>246694 | C | QuantBatchMatmulV3 | stream 51 | 1447.798–1510.588 μs | Duration 62.79 μs | wkv QuantBatchMatmulV3</title><rect x="363.4282" y="981" width="40.1444" height="42" rx="3.000" fill="#0891b2" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246697" data-stream="61" data-flows="B" data-start="1465.931" data-duration="10.877"><title>246697 | B | DynamicMxQuant | stream 61 | 1465.931–1476.808 μs | Duration 10.877 μs | Q latent DynamicMxQuant</title><rect x="375.0215" y="841" width="6.9541" height="42" rx="1.739" fill="#2563eb" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246701" data-stream="51" data-flows="C" data-start="1510.707" data-duration="10.836"><title>246701 | C | RmsNorm | stream 51 | 1510.707–1521.543 μs | Duration 10.836 μs | KV RmsNorm</title><rect x="403.6487" y="981" width="6.9279" height="42" rx="1.732" fill="#0891b2" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246704" data-stream="61" data-flows="B" data-start="1511.378" data-duration="391.939"><title>246704 | B | QuantBatchMatmulV3 | stream 61 | 1511.378–1903.317 μs | Duration 391.939 μs | wq_b QuantBatchMatmulV3</title><rect x="404.0777" y="841" width="250.5840" height="42" rx="3.000" fill="#2563eb" stroke="white" stroke-width=".5"/>
+<text x="529.3697131147541" y="858" class="bar" text-anchor="middle">QuantBatchMatmulV3</text>
+<text x="529.3697131147541" y="874" class="id" text-anchor="middle">B · 246704</text>
+</g>
+<g data-task="246702" data-stream="51" data-flows="C" data-start="1521.565" data-duration="12.841"><title>246702 | C | InplacePartialRotaryMul | stream 51 | 1521.565–1534.406 μs | Duration 12.841 μs | KV 部分 RoPE</title><rect x="410.5907" y="981" width="8.2098" height="42" rx="2.052" fill="#0891b2" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246703" data-stream="51" data-flows="C" data-start="1534.428" data-duration="24.68"><title>246703 | C | KvCompressEpilog | stream 51 | 1534.428–1559.108 μs | Duration 24.68 μs | SWA KvCompressEpilog</title><rect x="418.8146" y="981" width="15.7790" height="42" rx="3.000" fill="#0891b2" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246711" data-stream="61" data-flows="B" data-start="1903.436" data-duration="455.173"><title>246711 | B | RmsNorm | stream 61 | 1903.436–2358.609 μs | Duration 455.173 μs | Q head RmsNorm</title><rect x="654.7378" y="841" width="291.0122" height="42" rx="3.000" fill="#2563eb" stroke="white" stroke-width=".5"/>
+<text x="800.243893442623" y="858" class="bar" text-anchor="middle">RmsNorm</text>
+<text x="800.243893442623" y="874" class="id" text-anchor="middle">B · 246711</text>
+</g>
+<g data-task="246709" data-stream="51" data-flows="D" data-start="1904.023" data-duration="932.66"><title>246709 | D | Compressor | stream 51 | 1904.023–2836.683 μs | Duration 932.66 μs | 主 Compressor</title><rect x="655.1131" y="981" width="596.2908" height="42" rx="3.000" fill="#b45309" stroke="white" stroke-width=".5"/>
+<text x="953.258475409836" y="998" class="bar" text-anchor="middle">Compressor</text>
+<text x="953.258475409836" y="1014" class="id" text-anchor="middle">D · 246709</text>
+</g>
+<g data-task="246712" data-stream="61" data-flows="B" data-start="2358.631" data-duration="585.736"><title>246712 | B | InplacePartialRotaryMul | stream 61 | 2358.631–2944.367 μs | Duration 585.736 μs | Q 部分 RoPE</title><rect x="945.7641" y="841" width="374.4870" height="42" rx="3.000" fill="#2563eb" stroke="white" stroke-width=".5"/>
+<text x="1133.0075573770491" y="858" class="bar" text-anchor="middle">InplacePartialRotaryMul</text>
+<text x="1133.0075573770491" y="874" class="id" text-anchor="middle">B · 246712</text>
+</g>
+<g data-task="249605" data-stream="27" data-flows="" data-start="2429.338" data-duration="60.438"><title>249605 | 框架/启动 | HcclLaunchAicpuKernel | stream 27 | 2429.338–2489.776 μs | Duration 60.438 μs | HcclLaunchAicpuKernel</title><rect x="990.9702" y="1121" width="38.6407" height="42" rx="3.000" fill="#475569" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246713" data-stream="61" data-flows="" data-start="2944.389" data-duration="0.832"><title>246713 | 框架/启动 | sk_scope_kernel_begin_dav_3510 | stream 61 | 2944.389–2945.221 μs | Duration 0.832 μs | sk_scope_begin</title><rect x="1320.2651" y="841" width="0.5319" height="42" rx="0.133" fill="#cbd5e1" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246714" data-stream="61" data-flows="" data-start="2945.243" data-duration="0.578"><title>246714 | 框架/启动 | sk_placeholder_kernel_dav_3510 | stream 61 | 2945.243–2945.821 μs | Duration 0.578 μs | sk_placeholder</title><rect x="1320.8111" y="841" width="0.3695" height="42" rx="0.092" fill="#cbd5e1" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246715" data-stream="61" data-flows="" data-start="2945.843" data-duration="0.566"><title>246715 | 框架/启动 | sk_placeholder_kernel_dav_3510 | stream 61 | 2945.843–2946.409 μs | Duration 0.566 μs | sk_placeholder</title><rect x="1321.1947" y="841" width="0.3619" height="42" rx="0.090" fill="#cbd5e1" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246716" data-stream="61" data-flows="F" data-start="2946.431" data-duration="23.881"><title>246716 | F | DynamicMxQuant | stream 61 | 2946.431–2970.312 μs | Duration 23.881 μs | Indexer latent DynamicMxQuant</title><rect x="1321.5706" y="841" width="15.2682" height="42" rx="3.000" fill="#7c3aed" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246717" data-stream="61" data-flows="E" data-start="2970.334" data-duration="163.759"><title>246717 | E | Compressor | stream 61 | 2970.334–3134.093 μs | Duration 163.759 μs | Indexer Compressor</title><rect x="1336.8529" y="841" width="104.6984" height="42" rx="3.000" fill="#db2777" stroke="white" stroke-width=".5"/>
+<text x="1389.2020737704918" y="858" class="bar" text-anchor="middle">Compressor</text>
+<text x="1389.2020737704918" y="874" class="id" text-anchor="middle">E · 246717</text>
+</g>
+<g data-task="246718" data-stream="61" data-flows="E" data-start="3134.115" data-duration="3.865"><title>246718 | E | MatMulV3 | stream 61 | 3134.115–3137.980 μs | Duration 3.865 μs | K Hadamard MatMulV3</title><rect x="1441.5653" y="841" width="2.4711" height="42" rx="0.618" fill="#db2777" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246719" data-stream="61" data-flows="E" data-start="3138.002" data-duration="3.54"><title>246719 | E | Muls | stream 61 | 3138.002–3141.542 μs | Duration 3.54 μs | K Hadamard Muls</title><rect x="1444.0505" y="841" width="2.2633" height="42" rx="0.566" fill="#db2777" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246723" data-stream="61" data-flows="F" data-start="3141.613" data-duration="190.982"><title>246723 | F | QuantBatchMatmulV3 | stream 61 | 3141.613–3332.595 μs | Duration 190.982 μs | Indexer Q QuantBatchMatmulV3</title><rect x="1446.3591" y="841" width="122.1032" height="42" rx="3.000" fill="#7c3aed" stroke="white" stroke-width=".5"/>
+<text x="1507.4107540983605" y="867" class="id" text-anchor="middle">246723</text>
+</g>
+<g data-task="246722" data-stream="51" data-flows="E" data-start="3142.410" data-duration="11.348"><title>246722 | E | IndexerCompressEpilogV2 | stream 51 | 3142.410–3153.758 μs | Duration 11.348 μs | IndexerCompressEpilogV2</title><rect x="1446.8687" y="981" width="7.2553" height="42" rx="1.814" fill="#db2777" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246726" data-stream="61" data-flows="F" data-start="3332.665" data-duration="194.094"><title>246726 | F | InplacePartialRotaryMul | stream 61 | 3332.665–3526.759 μs | Duration 194.094 μs | Indexer Q 部分 RoPE</title><rect x="1568.5071" y="841" width="124.0929" height="42" rx="3.000" fill="#7c3aed" stroke="white" stroke-width=".5"/>
+<text x="1630.5535737704918" y="867" class="id" text-anchor="middle">246726</text>
+</g>
+<g data-task="246730" data-stream="61" data-flows="F" data-start="3526.878" data-duration="162.041"><title>246730 | F | MatMulV3 | stream 61 | 3526.878–3688.919 μs | Duration 162.041 μs | Q Hadamard MatMulV3</title><rect x="1692.6761" y="841" width="103.6000" height="42" rx="3.000" fill="#7c3aed" stroke="white" stroke-width=".5"/>
+<text x="1744.4760901639343" y="858" class="bar" text-anchor="middle">MatMulV3</text>
+<text x="1744.4760901639343" y="874" class="id" text-anchor="middle">F · 246730</text>
+</g>
+<g data-task="246733" data-stream="61" data-flows="F" data-start="3688.989" data-duration="255.204"><title>246733 | F | Muls | stream 61 | 3688.989–3944.193 μs | Duration 255.204 μs | Q Hadamard Muls</title><rect x="1796.3208" y="841" width="163.1632" height="42" rx="3.000" fill="#7c3aed" stroke="white" stroke-width=".5"/>
+<text x="1877.9024426229507" y="858" class="bar" text-anchor="middle">Muls</text>
+<text x="1877.9024426229507" y="874" class="id" text-anchor="middle">F · 246733</text>
+</g>
+<g data-task="246739" data-stream="61" data-flows="F" data-start="3944.312" data-duration="249.047"><title>246739 | F | DynamicQuantV2 | stream 61 | 3944.312–4193.359 μs | Duration 249.047 μs | Indexer Q DynamicQuantV2</title><rect x="1959.5601" y="841" width="159.2268" height="42" rx="3.000" fill="#7c3aed" stroke="white" stroke-width=".5"/>
+<text x="2039.1735163934427" y="858" class="bar" text-anchor="middle">DynamicQuantV2</text>
+<text x="2039.1735163934427" y="874" class="id" text-anchor="middle">F · 246739</text>
+</g>
+<g data-task="246737" data-stream="51" data-flows="G" data-start="3944.930" data-duration="215.819"><title>246737 | G | MatMulV3 | stream 51 | 3944.930–4160.749 μs | Duration 215.819 μs | head 权重 MatMulV3</title><rect x="1959.9552" y="981" width="137.9826" height="42" rx="3.000" fill="#4d7c0f" stroke="white" stroke-width=".5"/>
+<text x="2028.9465655737704" y="998" class="bar" text-anchor="middle">MatMulV3</text>
+<text x="2028.9465655737704" y="1014" class="id" text-anchor="middle">G · 246737</text>
+</g>
+<g data-task="246740" data-stream="61" data-flows="D" data-start="4193.381" data-duration="10.672"><title>246740 | D | KvCompressEpilog | stream 61 | 4193.381–4204.053 μs | Duration 10.672 μs | 压缩 KV KvCompressEpilog</title><rect x="2118.8010" y="841" width="6.8231" height="42" rx="1.706" fill="#b45309" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246742" data-stream="61" data-flows="G" data-start="4204.123" data-duration="4.198"><title>246742 | G | Muls | stream 61 | 4204.123–4208.321 μs | Duration 4.198 μs | head 权重 Muls</title><rect x="2125.6688" y="841" width="2.6840" height="42" rx="0.671" fill="#4d7c0f" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246743" data-stream="61" data-flows="G" data-start="4208.343" data-duration="3.674"><title>246743 | G | Cast | stream 61 | 4208.343–4212.017 μs | Duration 3.674 μs | head 权重 Cast</title><rect x="2128.3668" y="841" width="2.3490" height="42" rx="0.587" fill="#4d7c0f" stroke="white" stroke-width=".5"/>
+</g>
+<g data-task="246744" data-stream="61" data-flows="G" data-start="4212.039" data-duration="798.117"><title>246744 | G | VllmAscendQuantLightningIndexerV2 | stream 61 | 4212.039–5010.156 μs | Duration 798.117 μs | QuantLightningIndexerV2</title><rect x="2130.7299" y="841" width="24.2701" height="42" rx="3.000" fill="#4d7c0f" stroke="white" stroke-width=".5"/>
+</g>
+</g>
+<line x1="205" y1="1210" x2="2155" y2="1210" stroke="#94a3b8" />
+<text x="2192" y="1235" class="axis" text-anchor="end">μs</text>
+<text x="30" y="1270" class="note" >同色连接串起第一节的同一子流程；这是流程归属线，跨流程的数据依赖仍以结构图和 stream/event 为准。</text>
+<text x="30" y="1300" class="note" >246690 hidden量化由 B/C 共享，用蓝/青双色表示；scope/placeholder 与 AI_CPU 启动记录保留为灰色，不强行归入数值流程。</text>
+<text x="30" y="1330" class="note" >窄 kernel 保留真实宽度，可能只显示 Task 或不足一个像素；悬停 SVG 可查看完整算子类型、stream、起止时间与耗时。</text>
+<text x="30" y="1360" class="axis" >跨流连线只跨越时间空档，不表示该间隔一直执行计算；HcPre→HcPost 为 12923.425 μs，末尾 Copy 另计。</text>
+</svg>
