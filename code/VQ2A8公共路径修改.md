@@ -1,6 +1,6 @@
 # VQ2A8 公共路径适用条件与边界
 
-[模块汇总](../vq2a8-module-summary-wiki.md) · [分支总览](../vq2a8-wiki.md)
+[模块汇总](../VQ2A8模块汇总.md) · [分支总览](../VQ2A8知识库.md)
 
 公共路径概括与条件流程图统一见模块汇总。本文保留具体兼容条件、辅助代码调用边界和公共修改归属。统计范围沿用官方基线 `0c002b4b4` → `166a61cd1`；关于未发现调用的结论仅限记录时的仓库静态搜索。
 
@@ -48,8 +48,8 @@
 
 总 wiki 的分类按文件主要职责统计。下列也可能影响原模型或公共执行行为，但被计入其他类别或位于统计范围外：
 
-- `worker/worker.py` 的 non-KV 内存统计及图预算：见[运行时文档](vq2a8-runtime-wiki.md)。
-- 公共 MoE router 的 FP32、hash / sqrtsoftplus 和输出缩放相关修改：见[路由文档](vq2a8-routing-wiki.md)。
+- `worker/worker.py` 的 non-KV 内存统计及图预算：见[运行时文档](VQ2A8运行时.md)。
+- 公共 MoE router 的 FP32、hash / sqrtsoftplus 和输出缩放相关修改：见[路由文档](VQ2A8路由.md)。
 - `csrc/aclnn_torch_adapter/op_api_common.h` 中 workspace 生命周期修复，以及 attention metadata 原生算子相关改动：属于 `csrc/`，不在框架八文件统计中。
 
 因此，比较同一 VQ 分支中的原始 checkpoint 与 VQ checkpoint，不能自动等同于比较未修改官方分支与 VQ 分支。

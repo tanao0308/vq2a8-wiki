@@ -1,6 +1,6 @@
 # DeepSeek-V4 模型结构与类关系
 
-本文以 `C:\code\vllm-ascend-vq2a8` 的 `vllm_ascend/models/deepseek_v4/model.py` 为主，梳理 `AscendDeepseekV4ForCausalLM` 的继承、内部组件和前向流程，作为 [VQ2A8 总 wiki](../vq2a8-wiki.md) 的补充。文中主要类链接指向当前工作树；总 wiki 的对比快照是 `166a61cd1`，当前检出可能不同。
+本文以 `C:\code\vllm-ascend-vq2a8` 的 `vllm_ascend/models/deepseek_v4/model.py` 为主，梳理 `AscendDeepseekV4ForCausalLM` 的继承、内部组件和前向流程，作为 [VQ2A8 总 wiki](../VQ2A8知识库.md) 的补充。文中主要类链接指向当前工作树；总 wiki 的对比快照是 `166a61cd1`，当前检出可能不同。
 
 首先区分：**继承**是 `class A(B)` 的父子关系；**组合**是 `self.xxx = 某个对象` 的包含关系。例如 `DeepseekV4Model` 不是 `AscendDeepseekV4ForCausalLM` 的父类，而是它的 `self.model` 成员。
 
@@ -100,7 +100,7 @@ AscendDeepseekV4ForCausalLM                    [F1]
 | F9 | [AscendFusedMoEMethod](../../vllm-ascend-vq2a8/vllm_ascend/quantization/method_adapters.py) | 统一 MoE 量化方法包装，委托给具体 scheme |
 | F10 | [AscendGS32FusedMoEScheme](../../vllm-ascend-vq2a8/vllm_ascend/quantization/methods/w2a8/vq2a8_gs32.py) | VQ 专家的权重加载、打包及前向接入 |
 
-`AscendRoutedExperts` 中的 `quant_method` 是通用包装；包装里的 `quant_method` 才是 VQ scheme。VQ 执行所用 `GS32ExpertWeights` 是加载后挂在 routed experts 层上的对象，负责组织 bank 与 FFN 调用，详见[专家计算文档](vq2a8-expert-compute-wiki.md)。
+`AscendRoutedExperts` 中的 `quant_method` 是通用包装；包装里的 `quant_method` 才是 VQ scheme。VQ 执行所用 `GS32ExpertWeights` 是加载后挂在 routed experts 层上的对象，负责组织 bank 与 FFN 调用，详见[专家计算文档](../code/VQ2A8专家计算.md)。
 
 ## 主要前向调用
 
@@ -138,7 +138,7 @@ AscendDeepseekV4ForCausalLM                    [F1]
 
 ## 展开：VQ 与普通模型路径如何分流
 
-以下对照本地 `c301affb4` 的框架入口；完整路由和计算条件分别见[路由](vq2a8-routing-wiki.md)及[专家计算](vq2a8-expert-compute-wiki.md)。
+以下对照本地 `c301affb4` 的框架入口；完整路由和计算条件分别见[路由](../code/VQ2A8路由.md)及[专家计算](../code/VQ2A8专家计算.md)。
 
 ```text
 AscendDeepseekV4ForCausalLM 构建
@@ -165,4 +165,4 @@ load_weights()
 2. `DeepseekV4Model.__init__()`、`forward()`：看 embedding、layers、HC head 和 norm。
 3. `DeepseekV4DecoderLayer.forward()`：看一层 Attention / MoE 与 HC 的先后关系。
 4. `DeepseekV4MoE.__init__()`、`forward()`：看 gate、共享专家与 `experts`。
-5. `AscendMoERunner` → `AscendRoutedExperts` → VQ scheme：沿[路由](vq2a8-routing-wiki.md)和[专家计算](vq2a8-expert-compute-wiki.md)继续阅读。
+5. `AscendMoERunner` → `AscendRoutedExperts` → VQ scheme：沿[路由](../code/VQ2A8路由.md)和[专家计算](../code/VQ2A8专家计算.md)继续阅读。

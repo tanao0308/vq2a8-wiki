@@ -1,16 +1,16 @@
 # VQ2A8 运行时接入
 
-[模块汇总](../vq2a8-module-summary-wiki.md) · [分支总览](../vq2a8-wiki.md)
+[模块汇总](../VQ2A8模块汇总.md) · [分支总览](../VQ2A8知识库.md)
 
 本文按代码 `d9da7cf1a` 整理模型 runner 的执行、结果交付、启动预热、图执行和显存预算改动。每一点列出对应修改文件；路径均相对 `vllm-ascend-vq2a8` 仓库。
 
-专家归属、参数分配和 draft 权重配置见[权重加载](vq2a8-weight-loading-wiki.md)；通信选择、Dispatch/Combine 见[路由](vq2a8-routing-wiki.md)；量化诊断具体检查什么、专家算子和捕获 Tensor 的生命周期见[专家计算](vq2a8-expert-compute-wiki.md)。
+专家归属、参数分配和 draft 权重配置见[权重加载](VQ2A8权重加载.md)；通信选择、Dispatch/Combine 见[路由](VQ2A8路由.md)；量化诊断具体检查什么、专家算子和捕获 Tensor 的生命周期见[专家计算](VQ2A8专家计算.md)。
 
 ## 1. 可选量化诊断：runner 在交付结果前处理检查结果
 
 **用途：开启量化诊断后，把专家计算报告的失败传到 runner，抛错并阻止该轮结果正常交付。** 默认关闭，配置为 `additional_config.vq2a8.enable_quantization_checks=true` 时启用。它适用于实际执行专家计算的 prefill 和 decode 前向，并非专门在 decode 结束后检查。
 
-专家计算负责写入检查结果；runner 负责这份结果的生命周期：加载模型后绑定各层状态，前向前重置，在结果用于采样或交付前消费状态。`initialize_quantization_validity()` 只完成状态收集与绑定，不执行数值检查；该函数和设备端检查细节见[专家计算文档](vq2a8-expert-compute-wiki.md#4-可选量化诊断与图资源)。
+专家计算负责写入检查结果；runner 负责这份结果的生命周期：加载模型后绑定各层状态，前向前重置，在结果用于采样或交付前消费状态。`initialize_quantization_validity()` 只完成状态收集与绑定，不执行数值检查；该函数和设备端检查细节见[专家计算文档](VQ2A8专家计算.md#4-可选量化诊断与图资源)。
 
 | 修改文件 | runner 侧改动 |
 | --- | --- |
@@ -131,7 +131,7 @@ GS32 复用框架模型图执行：按配置捕获 decode 图，prefill 使用 e
 | `vllm_ascend/worker/v2/aclgraph_utils.py` | 将 runner 交给 `ModelWithContext`，在图执行上下文中区分 warmup 与 capture。 |
 | `vllm_ascend/compilation/acl_graph.py` | 增加 `ACLGraphEntry.num_replays`，真正回放时递增，供回放观测；属于公共图包装改动。 |
 
-专家对象怎样保留捕获期间使用的 Tensor，以及 `graph_row_capacity` 怎样约束专家调用，见[专家计算文档](vq2a8-expert-compute-wiki.md#4-可选量化诊断与图资源)。
+专家对象怎样保留捕获期间使用的 Tensor，以及 `graph_row_capacity` 怎样约束专家调用，见[专家计算文档](VQ2A8专家计算.md#4-可选量化诊断与图资源)。
 
 ## 4. 自动分配 KV 前预留额外图内存
 
@@ -236,7 +236,7 @@ extra_graph_memory = max(
 
 ## 5. DSpark 的运行入口
 
-DSpark 创建 draft runner 前，先为 VQ target 准备独立 draft 配置，使 draft 使用自己的量化身份和适用的图桶。权重索引、模型兼容性和基变换数据的加载细节见[权重加载文档](vq2a8-weight-loading-wiki.md#dspark-draft-配置与基变换权重)。
+DSpark 创建 draft runner 前，先为 VQ target 准备独立 draft 配置，使 draft 使用自己的量化身份和适用的图桶。权重索引、模型兼容性和基变换数据的加载细节见[权重加载文档](VQ2A8权重加载.md#dspark-draft-配置与基变换权重)。
 
 | 修改文件 | 具体改动 |
 | --- | --- |

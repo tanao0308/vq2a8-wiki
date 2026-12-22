@@ -1,6 +1,6 @@
 # VQ2A8 权重加载数据与接口细节
 
-[模块汇总](../vq2a8-module-summary-wiki.md) · [分支总览](../vq2a8-wiki.md)
+[模块汇总](../VQ2A8模块汇总.md) · [分支总览](../VQ2A8知识库.md)
 
 启动、建模、加载和后处理的完整调用图，以及配置类、scheme 的职责和关键属性，统一见模块汇总。本文保留库存实例、参数槽位和公共适配器接口细节。示例沿用原文的 `166a61cd1` / `c301affb4` 记录；上游接口曾对照本地 vLLM 归档 `ced6857afa0ea7b2e3f0846a62e1394e90f15607`。
 
@@ -270,4 +270,4 @@ VQ target 使用独立的原始 DeepSeek-V4 FP8/FP4 draft。加载前检查 draf
 | `vllm_ascend/models/deepseek_v4/draft_basis.py`（新增） | 校验并读取 `dspark_draft_basis` 指定的基变换数据，提供辅助状态恢复函数。 |
 | `vllm_ascend/models/deepseek_v4/dspark.py` | 构建 draft 模型时加载可选逆变换并注册 `target_basis_inverse` buffer；draft 投影使用恢复后的辅助状态。 |
 
-仅在显式配置相应基变换数据时启用恢复；它解决 VQ target 辅助状态与原始 draft 投影的基不一致问题。运行入口见[运行时文档](vq2a8-runtime-wiki.md#5-dspark-的运行入口)。
+仅在显式配置相应基变换数据时启用恢复；它解决 VQ target 辅助状态与原始 draft 投影的基不一致问题。运行入口见[运行时文档](VQ2A8运行时.md#5-dspark-的运行入口)。

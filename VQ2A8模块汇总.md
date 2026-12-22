@@ -2,7 +2,7 @@
 
 本文按启动与权重加载、路由、专家计算、运行时及公共路径五个模块，概括 VQ2A8 的框架接入逻辑。以下调用语句以 `12d5a093f` 为准；专题中保留的历史快照与当前量化诊断开关边界需结合阅读。
 
-返回：[VQ2A8 Wiki 首页](vq2a8-wiki.md)。本页集中维护模块调用图和关键类说明；文件目录与历史修改统计见首页，量化编码和专家常驻设计见[关键技术方案](wiki/vq2a8-key-technical-solutions-wiki.md)。
+返回：[VQ2A8 Wiki 首页](VQ2A8知识库.md)。本页集中维护模块调用图和关键类说明；文件目录与历史修改统计见首页，量化编码和专家常驻设计见[关键技术方案](code/VQ2A8关键技术方案.md)。
 
 图中文件路径以 `vllm_ascend/` 为根；标注“上游”的文件属于 vLLM。箭头表示阶段衔接，缩进表示该阶段内部的调用或条件分支。五张图中的关键语句对照源码 `12d5a093f`；`...` 仅省略参数或无关代码，并非可直接运行的完整程序。量化诊断默认关闭，图中标明按开关执行的路径。
 
@@ -76,7 +76,7 @@ runner 返回模型并绑定量化状态                              [worker/v2
        └─ 权重准备完成，交给后续内存规划、预热和推理
 ```
 
-详见：[启动与权重加载流程](wiki/vq2a8-weight-loading-wiki.md)。
+详见：[启动与权重加载流程](code/VQ2A8权重加载.md)。
 
 ## 2. 路由接入
 
@@ -121,7 +121,7 @@ DeepseekV4MoE.forward()                                    [models/deepseek_v4/m
   └─ 按模型配置与共享专家结果合并，返回后续模型计算
 ```
 
-详见：[MoE 路由接入与调用关系](wiki/vq2a8-routing-wiki.md)。
+详见：[MoE 路由接入与调用关系](code/VQ2A8路由.md)。
 
 ## 3. 专家计算接入
 
@@ -164,7 +164,7 @@ apply_moe_mlp()                                           [ops/fused_moe/moe_mlp
   └─ return output, None → 公共 token_combine()             [ops/fused_moe/token_dispatcher.py]
 ```
 
-详见：[专家计算调用适配](wiki/vq2a8-expert-compute-wiki.md)。
+详见：[专家计算调用适配](code/VQ2A8专家计算.md)。
 
 ## 4. 运行时接入
 
@@ -218,7 +218,7 @@ KV 初始化与 fresh-prefill 预热                             [worker/worker.
 返回推理结果；PD/KV 传输与异步调度按已校验的配置运行
 ```
 
-详见：[运行时接入与修改清单](wiki/vq2a8-runtime-wiki.md)。
+详见：[运行时接入与修改清单](code/VQ2A8运行时.md)。
 
 ## 5. 公共路径修改
 
@@ -261,7 +261,7 @@ KV 初始化与 fresh-prefill 预热                             [worker/worker.
   └─ 当前静态搜索未发现生产调用点，不接入上述已确认主流程
 ```
 
-详见：[配套公共路径修改](wiki/vq2a8-common-paths-wiki.md)。
+详见：[配套公共路径修改](code/VQ2A8公共路径修改.md)。
 
 ## 关键类汇总
 
@@ -506,4 +506,4 @@ NPUModelRunner : GPUModelRunner（此处列 MRV2 的 VQ 相关部分）
 
 ## 技术方案入口
 
-量化编码、混精计算和完整专家常驻设计统一见[关键技术方案专题](wiki/vq2a8-key-technical-solutions-wiki.md)；完整 FFN 调用关系见本页“专家计算接入”，图资源与预热细节见[运行时接入](wiki/vq2a8-runtime-wiki.md)。
+量化编码、混精计算和完整专家常驻设计统一见[关键技术方案专题](code/VQ2A8关键技术方案.md)；完整 FFN 调用关系见本页“专家计算接入”，图资源与预热细节见[运行时接入](code/VQ2A8运行时.md)。

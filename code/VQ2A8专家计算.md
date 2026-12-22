@@ -1,6 +1,6 @@
 # VQ2A8 专家计算接口细节
 
-[模块汇总](../vq2a8-module-summary-wiki.md) · [分支总览](../vq2a8-wiki.md)
+[模块汇总](../VQ2A8模块汇总.md) · [分支总览](../VQ2A8知识库.md)
 
 专家计算的整体调用图和融合技术方案见模块汇总。本文展开算子适配类、输入输出契约、字节视图及图资源边界，对照 `d9da7cf1a`。
 
@@ -98,7 +98,7 @@ _GroupedFullFFNOps
 | AllGather | init-routing 模式 3 输出 E4M3 + K32 E8M0 scale |
 | MC2 | Dispatch 模式 4 输出 E4M3 + K32 E8M0 scale |
 
-两条路径都进入 `prepare_quantized()`，完成清洗后调用完整 FFN；当前专家入口要求附带 `dynamic_scale`，已删除 `dynamic_scale is None` 的独立量化分支。详细的量化配置见 [路由接口细节](vq2a8-routing-wiki.md)。
+两条路径都进入 `prepare_quantized()`，完成清洗后调用完整 FFN；当前专家入口要求附带 `dynamic_scale`，已删除 `dynamic_scale is None` 的独立量化分支。详细的量化配置见 [路由接口细节](VQ2A8路由.md)。
 
 ### 3. 调用完整 FFN
 
@@ -122,7 +122,7 @@ _GroupedFullFFNOps
 | `vllm_ascend/ops/fused_moe/vq2a8_gs32.py` | `_GroupedFullFFNOps.prepare_quantized()` 清洗已量化输入；`finish_full_ffn()` 定义输出 padding 并按开关检查状态；`GS32ExpertWeights` 管理每层标记，未交给 runner 延迟检查时自行检查。`initialize_quantization_validity()` 为各层绑定 runner 提供的状态视图，`check_quantization_validity()` 读取聚合结果。 |
 | `vllm_ascend/ops/triton/activation/vq2a8_gs32_routes.py` | 执行设备端输入清洗、输出 padding 和可选数值检查，将检查结果写入设备状态。 |
 
-这里的“检查”用于发现异常并抛错，不评估答案语义，也不修复量化精度。runner 在什么位置重置和消费这些标记，以及 MRV2 怎样随异步输出交付，见[运行时文档](vq2a8-runtime-wiki.md#1-可选量化诊断runner-在交付结果前处理检查结果)。
+这里的“检查”用于发现异常并抛错，不评估答案语义，也不修复量化精度。runner 在什么位置重置和消费这些标记，以及 MRV2 怎样随异步输出交付，见[运行时文档](VQ2A8运行时.md#1-可选量化诊断runner-在交付结果前处理检查结果)。
 
 图捕获时，`capture_owners` 持有本次捕获使用的输入、输出和中间 Tensor；捕获期还会检查路由行容量。普通 eager 的输入和中间对象按当前流的异步生命周期管理。`graph_row_capacity` 是 decode 图捕获容量约束，不是普通 eager prefill 的固定行数上限。
 

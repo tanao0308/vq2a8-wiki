@@ -1,6 +1,6 @@
 # VQ2A8 关键技术方案
 
-[分支总览](../vq2a8-wiki.md) · [框架接入模块汇总](../vq2a8-module-summary-wiki.md)
+[分支总览](../VQ2A8知识库.md) · [框架接入模块汇总](../VQ2A8模块汇总.md)
 
 本文围绕 DeepSeek-V4-Flash-0731 的 VQ2A8 接入，选取 VQ2/MXFP4 混合量化和完整专家常驻两个关键技术方案。格式依据为 source-v3 权重导出规范，框架实现对照本地 `vllm-ascend-vq2a8` 源码。
 
@@ -40,7 +40,7 @@ W_hat[n+1,j]  = codebook[q, 1] × scale[n+1]
 
 该方案降低专家权重的存储和读取量，并通过融合计算减少中间结果读写。模型精度通过任务评测验证，显存与性能收益通过目标 NPU 环境中的对照测试确认。
 
-格式与计算细节见 [权重导出规范](../../vllm-ascend-vq2a8/docs/vq2a8/vq2_mixed_gs32_export_spec_20261112.md) 和 [专家计算接口](vq2a8-expert-compute-wiki.md)。
+格式与计算细节见 [权重导出规范](../../vllm-ascend-vq2a8/docs/vq2a8/vq2_mixed_gs32_export_spec_20261112.md) 和 [专家计算接口](VQ2A8专家计算.md)。
 
 ## 2. 框架层完整专家常驻与加载时布局转换
 

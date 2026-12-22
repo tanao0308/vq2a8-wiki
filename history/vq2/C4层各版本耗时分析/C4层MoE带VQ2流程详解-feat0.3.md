@@ -20,7 +20,7 @@
 
 ## 2. 选样和统计口径
 
-- 原始数据：`C:\Users\t00958607\Desktop\profiling\vq2a8\ASCEND_PROFILER_OUTPUT-ep2-vq\ep0\kernel_details.csv`。在 stream 8 按顺序选择第 11 个满足 `HcPre` 输入 `[1,4,4096]` 且到下一次 `HcPre` 前包含 `VllmAscendQuantLightningIndexerV2` 的候选层，与 [单层decodeC4差异分析](单层decodeC4差异分析.md) 使用的筛选规则一致。trace 未直接提供模型层号，不能认定与旧报告的候选是同一个物理层。
+- 原始数据：`C:\Users\t00958607\Desktop\profiling\vq2a8\ASCEND_PROFILER_OUTPUT-ep2-vq\ep0\kernel_details.csv`。在 stream 8 按顺序选择第 11 个满足 `HcPre` 输入 `[1,4,4096]` 且到下一次 `HcPre` 前包含 `VllmAscendQuantLightningIndexerV2` 的候选层，与 [单层decodeC4差异分析](单层C4解码差异分析.md) 使用的筛选规则一致。trace 未直接提供模型层号，不能认定与旧报告的候选是同一个物理层。
 - 边界：注意力 `HcPre` 1794832211855191.802 µs，FFN `HcPre` 1794832211855464.933 µs，下一层注意力 `HcPre` 1794832211855695.754 µs。层间起点跨度 503.952 µs，时间戳精度以原 CSV 为准。
 - stream 8 有 77 条设备记录，Duration 合计 **472.352 µs**：注意力 39 条 257.486 µs，FFN 38 条 214.866 µs。Duration 是逐记录求和，不是墙钟时间、关键路径或跨卡总延迟。
 - `mixed_w2w4_moe_ffn_v4` 及若干自定义核的输入形状和类型为 N/A；不能从 CSV 得到本次实际专家 ID、权重类型、参与的有效行数或其内部阶段耗时。
@@ -162,5 +162,5 @@
 ## 7. 参考资料
 
 - 原始数据：本文第 2 节的 `kernel_details.csv`，同目录 `communication.json`、`communication_matrix.json` 和 `operator_details.csv` 可辅助后续关联。
-- [原 C4 MoE VQ2 说明](C4层MoE带VQ2流程详解.md)、[单层 C4 差异分析](单层decodeC4差异分析.md)。
+- [原 C4 MoE VQ2 说明](C4层MoE带VQ2流程详解.md)、[单层 C4 差异分析](单层C4解码差异分析.md)。
 - [本机 GS32 集成说明](D:/projects/vllm-ascend-vq2a8/docs/vq2a8/vq2a8_gs32.md)、[混合算子说明](D:/projects/vllm-ascend-vq2a8/csrc/mixed_w2w4_moe_ffn/README.md)、[路由 metadata 实现](D:/projects/vllm-ascend-vq2a8/vllm_ascend/ops/triton/activation/vq2a8_gs32_routes.py)、[激活和有效性检查](D:/projects/vllm-ascend-vq2a8/vllm_ascend/ops/triton/activation/vq2a8_gs32.py)。

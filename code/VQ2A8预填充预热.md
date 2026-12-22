@@ -1,6 +1,6 @@
 # VQ2A8 Prefill 预热与 KV 寻址
 
-[模块汇总](../vq2a8-module-summary-wiki.md) · [运行时接入](vq2a8-runtime-wiki.md)
+[模块汇总](../VQ2A8模块汇总.md) · [运行时接入](VQ2A8运行时.md)
 
 本文以 VQ 接入版本 `d9da7cf1a` 及配套的 `blocks_per_kv_block` 接口为准。新版公共页表采用 manager 粒度时，不能直接套用下文的展开公式。
 

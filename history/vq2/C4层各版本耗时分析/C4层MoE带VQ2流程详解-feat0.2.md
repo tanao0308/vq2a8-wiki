@@ -319,7 +319,7 @@ Down 输入 `[6,2048]`，根据 **Down** 权重类型重新分组。139–161 �
 
 ## 8. 代码与数据索引
 
-- 明细来自同目录 [decodeC4单层差异分析.md](decodeC4单层差异分析.md) 的 A 样本 42–226 号；整体模型背景见 [单次decode差异分析.md](单次decode差异分析.md)。原始数据为第 2 节 `kernel_details.csv`。
+- 明细来自同目录 [decodeC4单层差异分析.md](decodeC4单层差异分析.md) 的 A 样本 42–226 号；整体模型背景见 [单次解码差异分析.md](单次解码差异分析.md)。原始数据为第 2 节 `kernel_details.csv`。
 - [GS32 模型集成说明](D:/projects/vllm-ascend-vq2a8/docs/vq2a8/vq2a8_gs32.md)：权重 bank、图模式和运行限制。
 - [专家投影和 bank 调度](D:/projects/vllm-ascend-vq2a8/vllm_ascend/ops/fused_moe/vq2a8_gs32.py)：`GS32ExpertWeights`、`_project_device`、`_apply_device`、`_mxfp4`。
 - [格式定义](D:/projects/vllm-ascend-vq2a8/vllm_ascend/quantization/methods/w2a8/vq2a8_gs32_format.py)、[量化与激活参考](D:/projects/vllm-ascend-vq2a8/vllm_ascend/quantization/methods/w2a8/vq2a8_gs32_staged.py)、[独立码本参考](D:/projects/vllm-ascend-vq2a8/tests/ut/quantization/vq2a8_gs32_reference.py)。

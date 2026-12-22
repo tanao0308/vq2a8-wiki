@@ -6,20 +6,22 @@ VQ2A8 在现有 DeepSeek-V4 框架中接入 VQ2/MXFP4 混精专家，包含权�
 
 ## 文档导航
 
-先读[框架接入模块汇总](vq2a8-module-summary-wiki.md)，了解五个模块的调用关系和关键类，再按需要查阅专题。各文档标明自己的源码快照；启动默认值与支持条件以对应版本的运行时文档和代码为准。
+先读[框架接入模块汇总](VQ2A8模块汇总.md)，了解五个模块的调用关系和关键类，再按需要查阅专题。各文档标明自己的源码快照；启动默认值与支持条件以对应版本的运行时文档和代码为准。
 
 | 文档 | 内容 |
 | --- | --- |
-| [框架接入模块汇总](vq2a8-module-summary-wiki.md) | 架构正文：权重加载、路由、专家计算、运行时和公共路径调用图，以及关键类职责。 |
-| [关键技术方案](wiki/vq2a8-key-technical-solutions-wiki.md) | VQ2/MXFP4 编码、MXFP8 激活和完整专家常驻方案。 |
-| [DeepSeek-V4 模型结构与类关系](model/deepseek-v4-model-structure.md) | 语言模型封装、Decoder、Attention、MoE 的继承和组合关系。 |
-| [C4 attention 详细结构](model/dsv4C4attention详细结构.md) | C4 子流程、算子与代码对应、采样耗时及遗留事项。 |
-| [启动与权重加载流程](wiki/vq2a8-weight-loading-wiki.md) | 量化配置、checkpoint 库存、参数加载与打包。 |
-| [MoE 路由接入与调用关系](wiki/vq2a8-routing-wiki.md) | 选专家、AllGather/MC2 分发、激活与 scale 接口、结果合并。 |
-| [专家计算调用适配](wiki/vq2a8-expert-compute-wiki.md) | 权重对象、完整 FFN 调用、输入输出契约与量化诊断。 |
-| [运行时接入与修改清单](wiki/vq2a8-runtime-wiki.md) | 启动、预热、图与 KV 内存、量化诊断、并行及 DSpark。 |
-| [Prefill 预热](wiki/vq2a8-prefill-warmup-wiki.md) | fresh-prefill 预热入口、KV 使用和状态恢复。 |
-| [配套公共路径修改](wiki/vq2a8-common-paths-wiki.md) | DSV4 KV、Attention 输入复用、原生绑定和内存分配适配。 |
+| [框架接入模块汇总](VQ2A8模块汇总.md) | 架构正文：权重加载、路由、专家计算、运行时和公共路径调用图，以及关键类职责。 |
+| [关键技术方案](code/VQ2A8关键技术方案.md) | VQ2/MXFP4 编码、MXFP8 激活和完整专家常驻方案。 |
+| [DeepSeek-V4 模型结构与类关系](model/DeepSeek-V4模型结构.md) | 语言模型封装、Decoder、Attention、MoE 的继承和组合关系。 |
+| [DeepSeek-V4.1-Flash 模型结构与 Prefill 补算](model/DeepSeek-V4.1-Flash模型.md) | 40 层主干、跨层复用、分层检索、缓存估算与 SWA 窗口补算。 |
+| [DeepSeek-V4.1-Flash CSA2 结构与昇腾执行时间线](model/DeepSeek-V4.1的CSA2.md) | 55 条算子时间线、多流重叠、C2 压缩投影与优化待办。 |
+| [C4 attention 详细结构](model/DSV4的C4注意力详细结构.md) | C4 子流程、算子与代码对应、采样耗时及遗留事项。 |
+| [启动与权重加载流程](code/VQ2A8权重加载.md) | 量化配置、checkpoint 库存、参数加载与打包。 |
+| [MoE 路由接入与调用关系](code/VQ2A8路由.md) | 选专家、AllGather/MC2 分发、激活与 scale 接口、结果合并。 |
+| [专家计算调用适配](code/VQ2A8专家计算.md) | 权重对象、完整 FFN 调用、输入输出契约与量化诊断。 |
+| [运行时接入与修改清单](code/VQ2A8运行时.md) | 启动、预热、图与 KV 内存、量化诊断、并行及 DSpark。 |
+| [Prefill 预热](code/VQ2A8预填充预热.md) | fresh-prefill 预热入口、KV 使用和状态恢复。 |
+| [配套公共路径修改](code/VQ2A8公共路径修改.md) | DSV4 KV、Attention 输入复用、原生绑定和内存分配适配。 |
 | [历史 profiling](history/vq2) | 旧版本采样、性能演进记录与提取脚本，不代表当前实现或性能。 |
 
 ## 关键文件目录树

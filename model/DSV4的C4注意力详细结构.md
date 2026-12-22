@@ -414,7 +414,7 @@ HcPost 后仍为 `[40,4,4096]`，继续进入后续模块；MLP 外围重复类�
 - [HcPre 数学参考](C:/code/vllm-ascend-vq2a8/tests/e2e/nightly/single_node/ops/singlecard_ops/test_hc_pre.py:82)；[HcPost 索引方向](C:/code/vllm-ascend-vq2a8/tests/e2e/nightly/single_node/ops/singlecard_ops/test_hc_post.py:39)。
 - [DeepSeek-V2 §2.1.2](https://arxiv.org/html/2405.04434v5#S2.SS1.SSS2)：Q 低秩压缩用于节省训练激活显存；§3.1.2 说明附加 RMSNorm。
 - [V4 官方实现](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/216d76676e09d4e0aa3f73784e9ad53a6d0b2735/inference/model.py)、[CSA 文档](https://huggingface.co/docs/transformers/v5.12.0/model_doc/deepseek_v4)、[RoPE 论文](https://arxiv.org/html/2104.09864v5)、[mHC 论文](https://arxiv.org/abs/2512.24880)。
-- [已有模型结构 wiki](../wiki/deepseek-v4-model-structure.md)。源码行号可能随工作树变化；本页是代码/记录整理，未运行 NPU 测试。
+- [已有模型结构 wiki](../wiki/DeepSeek-V4模型结构.md)。源码行号可能随工作树变化；本页是代码/记录整理，未运行 NPU 测试。
 
 ## 4．8192-token C4 attention：完整实测时间线与并行分析（2026-12-12）
 

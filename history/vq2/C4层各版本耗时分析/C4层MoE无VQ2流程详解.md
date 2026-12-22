@@ -144,4 +144,4 @@
 ## 7. 参考资料
 
 - 原始数据：第 2 节的 `ep0/kernel_details.csv`；同一采集下的 ep1、`operator_details.csv`、`communication.json` 和 `trace_view.json` 可供后续交叉验证。
-- [C4 层 MoE 带 VQ2 流程详解 feat0.3](C4层MoE带VQ2流程详解-feat0.3.md)、[单层 decode C4 差异分析](单层decodeC4差异分析.md)。旧差异分析使用其他采集目录，其具体耗时不适用于本文样本。
+- [C4 层 MoE 带 VQ2 流程详解 feat0.3](C4层MoE带VQ2流程详解-feat0.3.md)、[单层 decode C4 差异分析](单层C4解码差异分析.md)。旧差异分析使用其他采集目录，其具体耗时不适用于本文样本。

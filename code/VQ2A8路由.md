@@ -1,6 +1,6 @@
 # VQ2A8 路由数据与量化接口细节
 
-[模块汇总](../vq2a8-module-summary-wiki.md#2-路由接入) · [分支总览](../vq2a8-wiki.md)
+[模块汇总](../VQ2A8模块汇总.md#2-路由接入) · [分支总览](../VQ2A8知识库.md)
 
 整体调用顺序和 AllGather / MC2 接入流程统一见模块汇总。本文保留类关系、参数语义及量化接口约定；代码细节以 `vllm-ascend-vq2a8` 的 `d9da7cf1a` 为参照，与汇总中的历史快照存在版本差异。
 
@@ -99,7 +99,7 @@ AllGather 接收 BF16，在 `npu_moe_init_routing()` 中通过 VQ 专属的 `qua
 
 VQ MC2 返回 count（`expert_token_nums_type=1`、`group_list_type=1`）；`global_bs=0` 时以 `x_active_mask=mc2_mask` 标记有效 token。
 
-参考：[Dispatch V2 接口](https://github.com/Ascend/op-plugin/blob/master/docs/zh/custom_APIs/torch_npu/torch_npu-npu_moe_distribute_dispatch_v2.md#quant_mode相关约束)、[专家算子包装](../../vllm-ascend-vq2a8/vllm_ascend/ops/fused_moe/vq2a8_gs32.py)、[专家计算细节](vq2a8-expert-compute-wiki.md)。
+参考：[Dispatch V2 接口](https://github.com/Ascend/op-plugin/blob/master/docs/zh/custom_APIs/torch_npu/torch_npu-npu_moe_distribute_dispatch_v2.md#quant_mode相关约束)、[专家算子包装](../../vllm-ascend-vq2a8/vllm_ascend/ops/fused_moe/vq2a8_gs32.py)、[专家计算细节](VQ2A8专家计算.md)。
 
 ## Combine 通信量化、类型与精度边界
 
@@ -134,6 +134,6 @@ Dispatch 是否清零未使用行取决于本次调用的 `mlp_ignores_dispatch_
 
 ## Dispatch 与专家计算的接口边界
 
-`prepare_identity_metadata()` 在 Dispatch 完成后、专家 FFN 之前执行，消费已有分组信息，并非重新选择专家。它依赖本地完整专家 bank 按逻辑顺序排列，生成安全 counts、路由状态和有效行摘要，因此不需要额外构造行 gather/inverse。输入与输出契约见 [专家计算细节](vq2a8-expert-compute-wiki.md)。
+`prepare_identity_metadata()` 在 Dispatch 完成后、专家 FFN 之前执行，消费已有分组信息，并非重新选择专家。它依赖本地完整专家 bank 按逻辑顺序排列，生成安全 counts、路由状态和有效行摘要，因此不需要额外构造行 gather/inverse。输入与输出契约见 [专家计算细节](VQ2A8专家计算.md)。
 
 修改文件为 `vllm_ascend/ops/fused_moe/vq2a8_gs32_routes.py`（Python 接口、形状和类型约束）及 `vllm_ascend/ops/triton/activation/vq2a8_gs32_routes.py`（设备端 counts、有效行和状态计算）。数值诊断受 `enable_quantization_checks` 控制，元数据构造和安全输入准备仍是计算路径的一部分。
