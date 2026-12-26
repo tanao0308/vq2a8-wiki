@@ -13,6 +13,7 @@ VQ2A8 在现有 DeepSeek-V4 框架中接入 VQ2/MXFP4 混精专家，包含权�
 | [框架接入模块汇总](VQ2A8模块汇总.md) | 架构正文：权重加载、路由、专家计算、运行时和公共路径调用图，以及关键类职责。 |
 | [关键技术方案](code/VQ2A8关键技术方案.md) | VQ2/MXFP4 编码、MXFP8 激活和完整专家常驻方案。 |
 | [DeepSeek-V4 模型结构与类关系](model/DeepSeek-V4模型结构.md) | 语言模型封装、Decoder、Attention、MoE 的继承和组合关系。 |
+| [DeepSeek-V4.1-Flash 超参数速查](research/DeepSeek-V4.1-Flash超参数速查.md) | 采样温度、Top-p、Top-k、生成长度与量化精度对比设置。 |
 | [DeepSeek-V4.1-Flash 模型结构与 Prefill 补算](model/DeepSeek-V4.1-Flash模型.md) | 40 层主干、跨层复用、分层检索、缓存估算与 SWA 窗口补算。 |
 | [DeepSeek-V4.1-Flash CSA2 结构与昇腾执行时间线](model/DeepSeek-V4.1的CSA2.md) | 55 条算子时间线、多流重叠、C2 压缩投影与优化待办。 |
 | [C4 attention 详细结构](model/DSV4的C4注意力详细结构.md) | C4 子流程、算子与代码对应、采样耗时及遗留事项。 |
